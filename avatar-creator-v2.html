@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Генератор Аватарок v7.0</title>
-    <!-- ПОДКЛЮЧЕНИЕ ШРИФТОВ ЧЕРЕЗ LINK С CORS -->
+    <!-- Асинхронная загрузка шрифтов для быстрой работы -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Orbitron:wght@700&family=Oswald:wght@700&family=Roboto+Condensed:wght@700&family=Montserrat:wght@700&family=Lato:wght@900&family=Raleway:wght@800&family=PT+Sans+Caption:wght@700&family=Staatliches&family=Press+Start+2P&family=Caveat:wght@700&family=Lobster&family=Pacifico&family=Righteous&display=swap" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Orbitron:wght@700&family=Oswald:wght@700&family=Roboto+Condensed:wght@700&family=Montserrat:wght@700&family=Lato:wght@900&family=Raleway:wght@800&family=PT+Sans+Caption:wght@700&family=Staatliches&family=Press+Start+2P&family=Caveat:wght@700&family=Lobster&family=Pacifico&family=Righteous&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -226,7 +226,7 @@
                 4px 4px 0px rgba(0, 0, 0, 0.2),
                 5px 5px 0px rgba(0, 0, 0, 0.1),
                 6px 6px 0px rgba(0, 0, 0, 0.05);
-            transition: all 0.5s ease;
+            transition: background 0.3s ease;
             border: 0px solid transparent;
             overflow: hidden;
             padding: 10px;
@@ -359,7 +359,7 @@
             </div>
 
             <div class="input-group">
-                <label for="fontSizeSlider">Размер шрифта: <span id="fontSizeValue">150%</span>
+                <label for="fontSizeSlider">Размер шрифта: <span id="fontSizeValue">200%</span>
                     <span class="info-icon" role="button" aria-label="Информация о размере шрифта">I
                         <span class="tooltip-text">Установите размер текста на аватарке.</span>
                     </span>
@@ -385,92 +385,62 @@
         </div>
     </div>
 
-    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
     <script>
         const styles = {
-            1: { class: 'style1', name: 'Неоновый Горизонт' },
-            2: { class: 'style2', name: 'Золотой Дракон' },
-            3: { class: 'style3', name: 'Глубокий Океан' },
-            4: { class: 'style4', name: 'Лесной Мох' },
-            5: { class: 'style5', name: 'Лава Взрыв' },
-            6: { class: 'style6', name: 'Ретро Волна' },
-            7: { class: 'style7', name: 'Космическая Ночь' },
-            8: { class: 'style8', name: 'Мятный Дзен' },
-            9: { class: 'style9', name: 'Киберпанк Город' },
-            10: { class: 'style10', name: 'Древесный Уголь' },
-            11: { class: 'style11', name: 'Сочный Гранат' },
-            12: { class: 'style12', name: 'Морская Волна' },
-            13: { class: 'style13', name: 'Аметистовый Шторм' },
-            14: { class: 'style14', name: 'Стальной Градиент' },
-            15: { class: 'style15', name: 'Нежный Персик' }
+            1: { class: 'style1', name: 'Неоновый Горизонт', colors: ['#00c6ff', '#0072ff'] },
+            2: { class: 'style2', name: 'Золотой Дракон', colors: ['#f7d700', '#ff9b00'] },
+            3: { class: 'style3', name: 'Глубокий Океан', colors: ['#2c3e50', '#007ea7'] },
+            4: { class: 'style4', name: 'Лесной Мох', colors: ['#6a93cb', '#81e09c'] },
+            5: { class: 'style5', name: 'Лава Взрыв', colors: ['#e74c3c', '#8e44ad'] },
+            6: { class: 'style6', name: 'Ретро Волна', colors: ['#e052cf', '#5c27fe'] },
+            7: { class: 'style7', name: 'Космическая Ночь', colors: ['#2b005e', '#1a0033'] },
+            8: { class: 'style8', name: 'Мятный Дзен', colors: ['#a8ed93', '#55ee8d'] },
+            9: { class: 'style9', name: 'Киберпанк Город', colors: ['#8a2be2', '#00ffff'] },
+            10: { class: 'style10', name: 'Древесный Уголь', colors: ['#333333', '#555555'] },
+            11: { class: 'style11', name: 'Сочный Гранат', colors: ['#ff4e50', '#f9d423'] },
+            12: { class: 'style12', name: 'Морская Волна', colors: ['#00b09b', '#96c93d'] },
+            13: { class: 'style13', name: 'Аметистовый Шторм', colors: ['#8E2DE2', '#4A00E0'] },
+            14: { class: 'style14', name: 'Стальной Градиент', colors: ['#bdc3c7', '#2c3e50'] },
+            15: { class: 'style15', name: 'Нежный Персик', colors: ['#ff9a9e', '#fad0c4'] }
         };
 
         const fonts = {
-            1: { class: 'font-anton', name: 'Anton' },
-            2: { class: 'font-bebas-neue', name: 'Bebas Neue' },
-            3: { class: 'font-orbitron', name: 'Orbitron' },
-            4: { class: 'font-oswald', name: 'Oswald' },
-            5: { class: 'font-roboto-condensed', name: 'Roboto Condensed' },
-            6: { class: 'font-montserrat', name: 'Montserrat' },
-            7: { class: 'font-lato', name: 'Lato' },
-            8: { class: 'font-raleway', name: 'Raleway' },
-            9: { class: 'font-pt-sans-caption', name: 'PT Sans Caption' },
-            10: { class: 'font-staatliches', name: 'Staatliches' },
-            11: { class: 'font-press-start-2p', name: 'Press Start 2P' },
-            12: { class: 'font-caveat', name: 'Caveat' },
-            13: { class: 'font-lobster', name: 'Lobster' },
-            14: { class: 'font-pacifico', name: 'Pacifico' },
-            15: { class: 'font-righteous', name: 'Righteous' }
+            1: { class: 'font-anton', name: 'Anton', family: "'Anton', sans-serif", weight: '700' },
+            2: { class: 'font-bebas-neue', name: 'Bebas Neue', family: "'Bebas Neue', sans-serif", weight: '700' },
+            3: { class: 'font-orbitron', name: 'Orbitron', family: "'Orbitron', sans-serif", weight: '700' },
+            4: { class: 'font-oswald', name: 'Oswald', family: "'Oswald', sans-serif", weight: '700' },
+            5: { class: 'font-roboto-condensed', name: 'Roboto Condensed', family: "'Roboto Condensed', sans-serif", weight: '700' },
+            6: { class: 'font-montserrat', name: 'Montserrat', family: "'Montserrat', sans-serif", weight: '700' },
+            7: { class: 'font-lato', name: 'Lato', family: "'Lato', sans-serif", weight: '900' },
+            8: { class: 'font-raleway', name: 'Raleway', family: "'Raleway', sans-serif", weight: '800' },
+            9: { class: 'font-pt-sans-caption', name: 'PT Sans Caption', family: "'PT Sans Caption', sans-serif", weight: '700' },
+            10: { class: 'font-staatliches', name: 'Staatliches', family: "'Staatliches', sans-serif", weight: '700' },
+            11: { class: 'font-press-start-2p', name: 'Press Start 2P', family: "'Press Start 2P', cursive", weight: '400' },
+            12: { class: 'font-caveat', name: 'Caveat', family: "'Caveat', cursive", weight: '700' },
+            13: { class: 'font-lobster', name: 'Lobster', family: "'Lobster', cursive", weight: '400' },
+            14: { class: 'font-pacifico', name: 'Pacifico', family: "'Pacifico', cursive", weight: '400' },
+            15: { class: 'font-righteous', name: 'Righteous', family: "'Righteous', cursive", weight: '400' }
         };
-        
-        function debounce(func, wait) {
-            let timeout;
-            return function executedFunction(...args) {
-                const context = this;
-                const later = () => {
-                    clearTimeout(timeout);
-                    func.apply(context, args);
-                };
-                clearTimeout(timeout);
-                timeout = setTimeout(later, wait);
-            };
-        }
 
-        function generateAvatar() {
-            let textInput = document.getElementById('textInput');
-            let text = textInput.value.trim();
+        function getAvatarData() {
+            const textInput = document.getElementById('textInput');
+            let rawText = textInput.value.trim();
+            if (rawText === '') {
+                rawText = textInput.placeholder;
+            }
 
             const styleValue = document.getElementById('styleSlider').value;
             const fontValue = document.getElementById('fontSlider').value;
-            const fontSizePercent = document.getElementById('fontSizeSlider').value;
-            const lineHeightValue = document.getElementById('lineHeightSlider').value;
-            const avatarPreview = document.getElementById('avatarPreview');
+            const fontSizePercent = parseFloat(document.getElementById('fontSizeSlider').value);
+            const lineHeightValue = parseFloat(document.getElementById('lineHeightSlider').value);
 
             const selectedStyle = styles[styleValue];
             const selectedFont = fonts[fontValue];
-
-            if (text === '') {
-                text = textInput.placeholder;
-            }
-
-            if (text.length > 24) {
-                alert('Пожалуйста, введите не более 24 символов.');
-                return;
-            }
-
-            text = text.replace(/\\n/g, '<br>');
-
-            avatarPreview.innerHTML = `<span>${text}</span>`;
-            avatarPreview.className = '';
-            avatarPreview.classList.add(selectedStyle.class);
-            avatarPreview.classList.add(selectedFont.class);
+            const lines = rawText.split('\\n');
 
             let baseFontSize = 8;
-            
-            if (text.includes('<br>')) {
-                const lines = text.split('<br>');
+            if (lines.length > 1) {
                 const maxLineLength = Math.max(...lines.map(line => line.length));
-
                 if (maxLineLength > 10) {
                     baseFontSize = 2.4;
                 } else if (maxLineLength > 6) {
@@ -479,43 +449,94 @@
                     baseFontSize = 4.2;
                 }
             } else {
-                if (text.length > 18) {
+                if (rawText.length > 18) {
                     baseFontSize = 2.8;
-                } else if (text.length > 12) {
+                } else if (rawText.length > 12) {
                     baseFontSize = 3.8;
-                } else if (text.length > 8) {
+                } else if (rawText.length > 8) {
                     baseFontSize = 4.8;
-                } else if (text.length > 4) {
+                } else if (rawText.length > 4) {
                     baseFontSize = 6;
                 } else {
                     baseFontSize = 8;
                 }
             }
 
-            let finalFontSize = baseFontSize * (fontSizePercent / 100);
-
-            const hasEmoji = /\p{Emoji}/u.test(textInput.value);
-            if (hasEmoji) {
-                finalFontSize *= 0.9;
+            let finalFontSizeEm = baseFontSize * (fontSizePercent / 100);
+            if (/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(rawText)) {
+                finalFontSizeEm *= 0.9;
             }
 
-            avatarPreview.style.fontSize = `${finalFontSize}em`;
+            return { rawText, lines, selectedStyle, selectedFont, finalFontSizeEm, lineHeightValue };
+        }
+
+        function generateAvatar() {
+            const textInput = document.getElementById('textInput');
+            if (textInput.value.trim().length > 24) {
+                alert('Пожалуйста, введите не более 24 символов.');
+                return;
+            }
+
+            const { lines, selectedStyle, selectedFont, finalFontSizeEm, lineHeightValue } = getAvatarData();
+            const avatarPreview = document.getElementById('avatarPreview');
+
+            avatarPreview.innerHTML = `<span>${lines.join('<br>')}</span>`;
+            avatarPreview.className = '';
+            avatarPreview.classList.add(selectedStyle.class);
+            avatarPreview.classList.add(selectedFont.class);
+            avatarPreview.style.fontSize = `${finalFontSizeEm}em`;
             avatarPreview.style.lineHeight = lineHeightValue;
         }
 
-        async function downloadAvatar() {
-            const avatarPreview = document.getElementById('avatarPreview');
-            
-            // Ждем полной загрузки шрифтов перед рендерингом
-            await document.fonts.ready;
-
+        function downloadAvatar() {
             try {
-                const canvas = await html2canvas(avatarPreview, {
-                    scale: 2,
-                    useCORS: true,
-                    allowTaint: false,
-                    backgroundColor: null
+                const { lines, selectedStyle, selectedFont, finalFontSizeEm, lineHeightValue } = getAvatarData();
+                const size = 1000;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+
+                const grad = ctx.createLinearGradient(0, 0, size, size);
+                grad.addColorStop(0, selectedStyle.colors[0]);
+                grad.addColorStop(1, selectedStyle.colors[1]);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, size, size);
+
+                const scaleFactor = size / 450;
+                const fontSizePx = finalFontSizeEm * 16 * scaleFactor;
+                ctx.font = `${selectedFont.weight} ${fontSizePx}px ${selectedFont.family}`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                const lineHeightPx = fontSizePx * lineHeightValue;
+                const totalHeight = lines.length * lineHeightPx;
+                const startY = (size / 2) - (totalHeight / 2) + (lineHeightPx / 2);
+
+                const shadows = [
+                    { offset: 1, alpha: 0.5 },
+                    { offset: 2, alpha: 0.4 },
+                    { offset: 3, alpha: 0.3 },
+                    { offset: 4, alpha: 0.2 },
+                    { offset: 5, alpha: 0.1 },
+                    { offset: 6, alpha: 0.05 }
+                ];
+
+                lines.forEach((line, i) => {
+                    const y = startY + i * lineHeightPx;
+                    shadows.forEach(s => {
+                        ctx.fillStyle = `rgba(0, 0, 0, ${s.alpha})`;
+                        ctx.fillText(line, (size / 2) + s.offset * scaleFactor, y + s.offset * scaleFactor);
+                    });
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(line, size / 2, y);
                 });
+
                 const link = document.createElement('a');
                 link.download = 'avatar.png';
                 link.href = canvas.toDataURL('image/png');
@@ -524,33 +545,31 @@
                 document.body.removeChild(link);
             } catch (error) {
                 console.error('Ошибка при скачивании аватарки:', error);
-                alert('Ошибка при создании изображения: ' + error.message);
+                alert('Не удалось сохранить изображение: ' + error.message);
             }
         }
 
-        document.getElementById('fontSizeSlider').addEventListener('input', debounce(function() {
+        document.getElementById('fontSizeSlider').addEventListener('input', function() {
             document.getElementById('fontSizeValue').textContent = this.value + '%';
             generateAvatar();
-        }, 100));
+        });
 
-        document.getElementById('lineHeightSlider').addEventListener('input', debounce(function() {
+        document.getElementById('lineHeightSlider').addEventListener('input', function() {
             document.getElementById('lineHeightValue').textContent = this.value;
             generateAvatar();
-        }, 100));
+        });
 
-        document.getElementById('styleSlider').addEventListener('input', debounce(function() {
-            const value = this.value;
-            document.getElementById('styleName').textContent = styles[value].name;
+        document.getElementById('styleSlider').addEventListener('input', function() {
+            document.getElementById('styleName').textContent = styles[this.value].name;
             generateAvatar();
-        }, 100));
+        });
 
-        document.getElementById('fontSlider').addEventListener('input', debounce(function() {
-            const value = this.value;
-            document.getElementById('fontName').textContent = fonts[value].name;
+        document.getElementById('fontSlider').addEventListener('input', function() {
+            document.getElementById('fontName').textContent = fonts[this.value].name;
             generateAvatar();
-        }, 100));
+        });
 
-        document.getElementById('textInput').addEventListener('input', debounce(generateAvatar, 100));
+        document.getElementById('textInput').addEventListener('input', generateAvatar);
 
         document.querySelectorAll('.info-icon').forEach(icon => {
             icon.addEventListener('click', function(e) {
