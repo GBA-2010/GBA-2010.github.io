@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iOS Kit — /Volumes/iPhone_Backup</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-code: #f2f2f5;
+      --text: #1d1d1f;
+      --text-muted: #6e6e73;
+      --border: #d2d2d7;
+      --border-code: #dcdce2;
+      --accent: #0071e3;
+      --badge-bg: #e8f2fc;
+      --badge-text: #0066cc;
+      --ok: #1f883d;
+      --ok-bg: #eaf6ee;
+      --warn-bg: #fff8e6;
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400e;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      --header-bg: rgba(245, 245, 247, 0.88);
+    }
+
+    [data-theme="dark"] {
+      --bg: #383d46;
+      --surface: #2b303b;
+      --surface-code: #232832;
+      --text: #f1f5f9;
+      --text-muted: #b8c0cc;
+      --border: #4b5262;
+      --border-code: #3d4454;
+      --accent: #60a5fa;
+      --badge-bg: #1e3148;
+      --badge-text: #7cc4fa;
+      --ok: #3fb950;
+      --ok-bg: #193226;
+      --warn-bg: #3b3120;
+      --warn-border: rgba(245, 158, 11, 0.5);
+      --warn-text: #fcd34d;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      --header-bg: rgba(56, 61, 70, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 0 16px 32px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 -6px 14px;
+      padding: 14px 6px 12px;
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .title-group svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.9;
+      flex-shrink: 0;
+    }
+
+    .title-group h1 {
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .theme-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .summary-bar {
+      background: var(--surface);
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      border-radius: 12px;
+      padding: 12px 15px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .summary-bar strong {
+      color: var(--text);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 14px;
+      margin-top: 8px;
+    }
+
+    .summary-item {
+      background: var(--surface-code);
+      border: 1px solid var(--border-code);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+
+    .summary-item .tag-title {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--badge-text);
+      margin-bottom: 3px;
+    }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.18s ease, border-color 0.18s ease;
+    }
+
+    .step.done {
+      border-color: rgba(31, 136, 61, 0.55);
+    }
+
+    .step.done .step-title {
+      color: var(--text-muted);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .num:hover {
+      border-color: var(--accent);
+    }
+
+    .step.done .num {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .env-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .note {
+      font-size: 12.8px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+
+    .note strong {
+      color: var(--text);
+    }
+
+    .callout {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .callout strong {
+      color: inherit;
+    }
+
+    .sub-head {
+      margin-top: 10px;
+      margin-bottom: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .code-card {
+      margin-top: 8px;
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .code-head {
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 10px;
+      padding: 7px 12px; background: var(--surface-code);
+      border-bottom: 1px solid rgba(37, 99, 235, 0.3);
+      cursor: pointer; user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .code-actions {
+      display: inline-flex; align-items: center;
+      gap: 4px; flex-shrink: 0;
+    }
+
+    .code-toggle {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: transparent; color: var(--text-muted);
+      border: none; border-radius: 6px; padding: 3px 6px;
+      font-size: 11px; font-weight: 500; cursor: pointer;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .code-toggle:hover {
+      background: rgba(59, 130, 246, 0.12); color: var(--text);
+    }
+
+    .code-chev {
+      width: 14px; height: 14px; stroke: currentColor;
+      fill: none; stroke-width: 2;
+      transition: transform 0.16s ease;
+    }
+
+    .code-card.open .code-chev { transform: rotate(180deg); }
+
+    .code-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .code-body {
+      padding: 10px 12px; background: var(--surface);
+      overflow-x: auto; overflow-y: visible;
+    }
+
+    .code-body pre { line-height: 18px; }
+
+    .code-card:not(.open) .code-body { overflow: hidden; }
+
+    .code-card:not(.open) .code-body pre {
+      max-height: 36px; overflow: hidden;
+    }
+
+    pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--text);
+      white-space: pre;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--accent);
+      border: none;
+      border-radius: 6px;
+      padding: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .copy-btn.copied {
+      color: var(--ok);
+    }
+
+    .copy-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+    }
+
+    .tree-box {
+      background: var(--surface-code);
+      border: 1px solid rgba(37, 99, 235, 0.42);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--text-muted);
+    }
+
+    .tree-box strong {
+      display: inline;
+      color: var(--text);
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      border-radius: 5px;
+      padding: 1px 6px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .tree-box code,
+    .note code,
+    .callout code,
+    .summary-bar code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .tree {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .tree ul {
+      list-style: none;
+      margin: 2px 0 2px 8px;
+      padding-left: 16px;
+      border-left: 1px solid rgba(37, 99, 235, 0.75);
+    }
+
+    .tree li {
+      position: relative;
+      padding: 3px 0;
+    }
+
+    .tree ul > li::before {
+      content: "";
+      position: absolute;
+      left: -16px;
+      top: 14px;
+      width: 12px;
+      height: 1px;
+      background: rgba(37, 99, 235, 0.75);
+    }
+
+    .tree ul > li:last-child::after {
+      content: "";
+      position: absolute;
+      left: -17px;
+      top: 15px;
+      bottom: 0;
+      width: 2px;
+      background: var(--surface-code);
+    }
+
+    .expected {
+      margin-top: 0;
+      border: none;
+      border-top: 1px solid rgba(37, 99, 235, 0.3);
+      border-radius: 0;
+      background: var(--surface-code);
+      font-size: 12.5px;
+    }
+
+    .expected.standalone {
+      margin-top: 8px;
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .expected summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .expected summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .expected summary svg {
+      width: 14px;
+      height: 14px;
+      stroke: rgba(59, 130, 246, 0.8);
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .expected[open] summary svg {
+      transform: rotate(90deg);
+    }
+
+    .expected-body {
+      padding: 0 12px 9px 30px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .expected-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .expected-body strong {
+      color: var(--text);
+    }
+
+    .cmd-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      border-radius: 5px;
+      padding: 1px 6px;
+      margin: 1px 1px;
+      cursor: pointer;
+      vertical-align: baseline;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .cmd-chip:hover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.06);
+    }
+
+    .cmd-chip svg {
+      width: 12px;
+      height: 12px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+    }
+
+    .cmd-chip.copied {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .cmd-chip.copied svg {
+      stroke: var(--ok);
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 3px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .tab-btn {
+      display: inline-flex; align-items: center;
+      justify-content: center; gap: 5px;
+      background: transparent; color: var(--text-muted);
+      border: 1px solid transparent; border-radius: 6px;
+      padding: 5px 9px; font-size: 12px; font-weight: 500;
+      white-space: nowrap; cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .tab-ico {
+      width: 14px; height: 14px; stroke: currentColor; fill: none;
+      stroke-width: 1.9; stroke-linecap: round;
+      stroke-linejoin: round; flex-shrink: 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      border-color: rgba(37, 99, 235, 0.45);
+      box-shadow: var(--shadow);
+    }
+
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .cfg-acc {
+      margin-bottom: 14px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .cfg-sum {
+      display: flex; align-items: center; gap: 10px;
+      justify-content: space-between; padding: 9px 12px;
+      cursor: pointer; list-style: none; user-select: none;
+      font-size: 12.5px;
+    }
+    .cfg-sum::-webkit-details-marker { display: none; }
+    .cfg-sum-l {
+      display: flex; align-items: center; gap: 7px;
+      min-width: 0; flex-wrap: wrap;
+    }
+    .cfg-badge {
+      padding: 2px 7px; border-radius: 999px; font-size: 11px;
+      font-weight: 600; background: var(--badge-bg);
+      color: var(--badge-text); flex-shrink: 0;
+    }
+    .cfg-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; font-weight: 600; color: var(--text);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .cfg-meta { font-size: 11.5px; color: var(--text-muted); }
+    .cfg-sum-r {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11.5px; color: var(--accent); font-weight: 500;
+      flex-shrink: 0;
+    }
+    .cfg-chev {
+      width: 14px; height: 14px; stroke: currentColor; fill: none;
+      stroke-width: 2; transition: transform 0.16s ease;
+    }
+    .cfg-acc[open] .cfg-chev { transform: rotate(180deg); }
+    .cfg-body {
+      border-top: 1px solid var(--border); padding: 12px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .cfg-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; align-items: start;
+    }
+    .cfg-form { display: flex; flex-direction: column; gap: 8px; }
+    .cfg-row, .cfg-dirs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+    }
+    .cfg-field { display: flex; flex-direction: column; gap: 3px; }
+    .cfg-field label {
+      font-size: 11px; color: var(--text-muted); font-weight: 500;
+    }
+    .cfg-input, .cfg-select {
+      width: 100%; height: 30px; padding: 0 8px; border-radius: 6px;
+      border: 1px solid var(--border-code);
+      background: var(--surface-code); color: var(--text);
+      font-size: 12px; outline: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .cfg-select { font-family: inherit; }
+    .cfg-input:focus, .cfg-select:focus { border-color: var(--accent); }
+    .cfg-reset {
+      align-self: flex-start; height: 27px; padding: 0 10px;
+      border-radius: 6px; border: 1px solid var(--border);
+      background: transparent; color: var(--text-muted);
+      font-size: 11.5px; cursor: pointer;
+    }
+    .cfg-reset:hover { color: var(--text); border-color: var(--accent); }
+    .cfg-tree-box {
+      background: var(--surface-code);
+      border: 1px solid var(--border-code);
+      border-radius: 8px; padding: 10px 12px;
+    }
+    .cfg-tree-hd {
+      font-size: 11px; font-weight: 600; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .cfg-tree {
+      margin: 0; font-size: 11.5px; line-height: 1.5;
+      color: var(--text); white-space: pre; overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .cfg-warn {
+      display: none; margin-top: 8px; padding: 7px 9px;
+      border-radius: 6px; background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text); font-size: 11.5px; line-height: 1.38;
+    }
+    .cfg-warn.show { display: block; }
+    @media (max-width: 720px) {
+      .cfg-grid { grid-template-columns: 1fr; }
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .footer-hint {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    [data-theme="dark"] .step,
+    [data-theme="dark"] .summary-bar,
+    [data-theme="dark"] .code-card,
+    [data-theme="dark"] .tree-box,
+    [data-theme="dark"] .num,
+    [data-theme="dark"] .tab-btn.active,
+    [data-theme="dark"] .cfg-acc,
+    [data-theme="dark"] .expected.standalone {
+      border-color: rgba(96, 165, 250, 0.48);
+    }
+
+    [data-theme="dark"] .step.done {
+      border-color: rgba(63, 185, 80, 0.58);
+    }
+
+    [data-theme="dark"] .code-head {
+      background: #313744;
+      border-bottom-color: rgba(96, 165, 250, 0.34);
+    }
+
+    [data-theme="dark"] .code-body {
+      background: #1b1f27;
+    }
+
+    [data-theme="dark"] .expected {
+      background: #313744;
+      border-top-color: rgba(96, 165, 250, 0.34);
+    }
+
+    [data-theme="dark"] .tree-box strong,
+    [data-theme="dark"] .cmd-chip {
+      background: #3a4252;
+      border-color: rgba(96, 165, 250, 0.5);
+    }
+
+    [data-theme="dark"] .tree ul {
+      border-left-color: rgba(96, 165, 250, 0.78);
+    }
+
+    [data-theme="dark"] .tree ul > li::before {
+      background: rgba(96, 165, 250, 0.78);
+    }
+
+    @media (max-width: 600px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .title-group {
+        order: 1;
+      }
+
+      .title-group h1 {
+        font-size: 15.5px;
+      }
+
+      .header-actions {
+        order: 2;
+      }
+
+      .cfg-meta, .cfg-sum-r span {
+        display: none;
+      }
+
+      .tabs {
+        order: 3;
+        width: 100%;
+      }
+
+      .tab-btn {
+        flex: 1; padding: 5px 4px;
+        font-size: 11px; gap: 3px;
+      }
+
+      .tree ul {
+        margin-left: 4px;
+        padding-left: 11px;
+      }
+
+      .tree ul > li::before {
+        left: -11px;
+        width: 8px;
+      }
+
+      .tree ul > li:last-child::after {
+        left: -12px;
+      }
+
+      .expected-body {
+        padding: 0 10px 8px 12px;
+      }
+
+      .step-head {
+        margin-bottom: 0;
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .step-title {
+        flex: 1;
+      }
+
+      .step.open .step-head {
+        margin-bottom: 10px;
+      }
+
+      .step > :not(.step-head) {
+        display: none;
+      }
+
+      .step.open > :not(.step-head) {
+        display: block;
+      }
+
+      .step-chevron {
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        stroke: var(--accent);
+        fill: none;
+        stroke-width: 2;
+        flex-shrink: 0;
+        transition: transform 0.18s ease;
+      }
+
+      .step.open .step-chevron {
+        transform: rotate(90deg);
+      }
+    }
+
+    @media (min-width: 521px) {
+      .step-chevron {
+        display: none;
+      }
+    }
+  
+    .next-tab-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+
+    .next-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .next-tab-btn:hover {
+      opacity: 0.92;
+    }
+
+    .next-tab-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group" title="Инструмент переезда iPhone">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="6" y="2" width="12" height="20" rx="2.2"></rect>
+          <line x1="10.5" y1="18.5" x2="13.5" y2="18.5"></line>
+        </svg>
+        <h1>iOS Kit</h1>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" type="button"
+          data-tab="tab-media" role="tab" aria-selected="true"
+          title="1. Медиа: выгрузка и раскладка под Final Cut">
+          <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <circle cx="8.5" cy="9.5" r="1.5"></circle>
+            <path d="M21 15l-5-5-8 8"></path>
+          </svg><span>1. Медиа</span>
+        </button>
+        <button class="tab-btn" type="button"
+          data-tab="tab-migrate" role="tab" aria-selected="false"
+          title="2. Бэкап: Finder + iCloud и восстановление">
+          <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="13" width="18" height="7" rx="2"></rect>
+            <path d="M6 13l2-7h8l2 7"></path>
+            <circle cx="17" cy="16.5" r="0.8"></circle>
+          </svg><span>2. Бэкап</span>
+        </button>
+        <button class="tab-btn" type="button"
+          data-tab="tab-ipa" role="tab" aria-selected="false"
+          title="3. Приложения (.ipa): Apple Configurator">
+          <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path>
+            <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path>
+          </svg><span>3. .ipa</span>
+        </button>
+        <button class="tab-btn" type="button"
+          data-tab="tab-tg2fa" role="tab" aria-selected="false"
+          title="4. Telegram: переезд без SMS и 24 ч карантин">
+          <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 2L11 13"></path>
+            <path d="M22 2l-7 20-4-9-9-4 20-7z"></path>
+          </svg><span>4. TG</span>
+        </button>
+        <button class="tab-btn" type="button"
+          data-tab="tab-ga" role="tab" aria-selected="false"
+          title="5. Google Authenticator (2FA): перенос кодов">
+          <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"></path>
+            <path d="M9.5 12l1.8 1.8 3.5-3.8"></path>
+          </svg><span>5. 2FA</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-btn" id="themeToggle" type="button"
+          title="Тёмная тема" aria-label="Тёмная тема">
+          <svg id="themeIcon" viewBox="0 0 24 24"></svg>
+        </button>
+      </div>
+    </header>
+
+    <details class="cfg-acc" id="cfgAcc">
+      <summary class="cfg-sum">
+        <span class="cfg-sum-l">
+          <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6h6l2 2h10v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"></path>
+          </svg>
+          <span class="cfg-badge" id="cfgBadge">SSD</span>
+          <span class="cfg-path" id="cfgSumPath">/Volumes/iPhone_Backup</span>
+          <span class="cfg-meta" id="cfgSumMeta">· 5 папок</span>
+        </span>
+        <span class="cfg-sum-r">
+          <span>Переменные и топология</span>
+          <svg class="cfg-chev" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </span>
+      </summary>
+
+      <div class="cfg-body">
+        <div class="cfg-grid">
+          <div class="cfg-form">
+            <div class="cfg-row">
+              <div class="cfg-field">
+                <label for="cfgMode">Локация</label>
+                <select class="cfg-select" id="cfgMode">
+                  <option value="ssd">Внешний диск (/Volumes/…)</option>
+                  <option value="mac">MacBook ($HOME/…)</option>
+                  <option value="custom">Свой путь (/…)</option>
+                </select>
+              </div>
+              <div class="cfg-field">
+                <label for="cfgRoot" id="cfgRootLbl">Имя тома</label>
+                <input class="cfg-input" id="cfgRoot" type="text"
+                  maxlength="64" autocomplete="off" spellcheck="false"
+                  value="iPhone_Backup">
+              </div>
+            </div>
+            <div class="cfg-dirs">
+              <div class="cfg-field">
+                <label for="cfgDirRaw">Сырые медиа</label>
+                <input class="cfg-input" id="cfgDirRaw" type="text"
+                  maxlength="32" spellcheck="false" value="Inbox_Raw">
+              </div>
+              <div class="cfg-field">
+                <label for="cfgDirFcp">Монтаж FCP</label>
+                <input class="cfg-input" id="cfgDirFcp" type="text"
+                  maxlength="32" spellcheck="false" value="FCP_Media">
+              </div>
+              <div class="cfg-field">
+                <label for="cfgDirBkp">Бэкап Finder</label>
+                <input class="cfg-input" id="cfgDirBkp" type="text"
+                  maxlength="32" spellcheck="false"
+                  value="MobileSync_Backup">
+              </div>
+              <div class="cfg-field">
+                <label for="cfgDirIpa">Приложения (.ipa)</label>
+                <input class="cfg-input" id="cfgDirIpa" type="text"
+                  maxlength="32" spellcheck="false" value="Bank_IPA">
+              </div>
+              <div class="cfg-field">
+                <label for="cfgDirTools">Скрипты</label>
+                <input class="cfg-input" id="cfgDirTools" type="text"
+                  maxlength="32" spellcheck="false" value="_tools">
+              </div>
+            </div>
+            <button class="cfg-reset" id="cfgReset" type="button">
+              Сбросить по умолчанию
+            </button>
+          </div>
+
+          <div class="cfg-tree-box">
+            <div class="cfg-tree-hd">Топология пространства</div>
+            <pre class="cfg-tree" id="cfgTree"></pre>
+            <div class="cfg-warn" id="cfgWarn">
+              <strong>Режим MacBook / свой путь:</strong> шаги
+              <code>diskutil</code> и <code>Safe Eject SSD</code>
+              на вкладках 1–2 не выполняйте — они только для
+              внешнего диска.
+            </div>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label" id="cfgDeployLbl">
+              [ MACOS · ZSH · РАЗВЕРНУТЬ ТОПОЛОГИЮ ]
+            </span>
+            <button class="copy-btn" type="button"
+              title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre id="cfgDeployPre"></pre>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ================================================================= -->
+    <!-- ВКЛАДКА 1: ВЫГРУЗКА 707 ГБ ПОД FINAL CUT PRO И ОЧИСТКА IPHONE     -->
+    <!-- ================================================================= -->
+    <main id="tab-media" class="steps tab-panel active">
+      <div class="summary-bar">
+        <strong>Этап 1 — Выгрузка 707 ГБ фото и видео на SSD 2 ТБ для Final Cut Pro и очистка старого iPhone.</strong>
+        Все исходники сохраняются в оригинальном качестве (HEVC/HDR/HEIC) без расхода 94 ГБ на MacBook, автоматически раскладываются по месяцам с отделением Live Photos, после чего галерея на старом iPhone очищается.
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="tag-title">Ваши эталонные цифры</span>
+            iPhone 1,02 ТБ (занято ~945 ГБ, свободно 77,55 ГБ): <strong>4 530 фото</strong>, <strong>3 932 видео</strong> (707 ГБ), 361 приложение.
+          </div>
+          <div class="summary-item">
+            <span class="tag-title">Цель на SSD 2 ТБ (1,9 ТБ свободно)</span>
+            <code><span data-cfg="dir_fcp">FCP_Media</span>/Video/ГГГГ-ММ</code> (чистый монтаж), <code><span data-cfg="dir_fcp">FCP_Media</span>/Photo/ГГГГ-ММ</code> (фото + пары Live Photos), ~1 ТБ запас под рендер FCP.
+          </div>
+        </div>
+      </div>
+
+      <!-- ШАГ 1 -->
+      <section class="step open" data-step-id="m-1">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">1</span>Проверка настроек оригиналов на старом iPhone</div>
+          <span class="env-tag">iPhone · Дома</span>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Настройки</strong>
+              <ul>
+                <li><strong>Основные</strong> → <strong>Об этом устройстве</strong> → сверить эталон перед выгрузкой (<strong>4 530 фото</strong>, <strong>3 932 видео</strong>)</li>
+                <li><strong>Ваше имя</strong> → <strong>iCloud</strong> → <strong>Фото</strong> → убедиться, что <strong>Синхронизация этого iPhone ВЫКЛ</strong> <em>(оригиналы лежат локально)</em></li>
+                <li><strong>Приложения</strong> → <strong>Фото</strong> <em>(на старых iOS: «Фото»)</em> → внизу <strong>Перенос на Mac или ПК</strong>:
+                  <ul>
+                    <li>Выбрать <strong>Переносить оригиналы</strong> <em>(строго без пережатия HEIC и HDR-видео)</em></li>
+                    <li><strong>Перенос эталонного изображения</strong> оставить <strong>ВЫКЛ</strong></li>
+                  </ul>
+                </li>
+                <li><strong>Экран и яркость</strong> → <strong>Автоблокировка</strong> → <strong>Никогда</strong> <em>(временно на период импорта по USB)</em></li>
+                <li>Проверить альбом <strong>Скрытые</strong> в «Фото» — если там есть нужные кадры, временно вернуть в общую ленту</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ШАГ 2 -->
+      <section class="step" data-step-id="m-2">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">2</span>Подготовка SSD 2 ТБ (форматирование с нуля, права и рабочие папки)</div>
+          <span class="env-tag">MacBook · GUI + CLI</span>
+        </div>
+        <div class="note">Если диск уже отформатирован в APFS (<code>SATA3 2T B SSD Media</code> → <code data-cfg="root">iPhone_Backup</code>), блок «Дисковой утилиты» пропустите и выполните только команду ниже.</div>
+        <details class="expected standalone">
+          <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Инструкция форматирования с нуля в «Дисковой утилите» (если диск новый)</summary>
+          <div class="expected-body">
+            1. Откройте <strong>Finder → Программы → Утилиты → Дисковая утилита</strong> → кнопка <strong>Вид</strong> → <strong>Показать все устройства</strong>.<br>
+            2. В разделе <strong>Внешние</strong> выберите сам физический накопитель (например, <code>SATA3 2T B SSD Media</code>) → <strong>Стереть</strong>.<br>
+            3. Параметры: Имя <code><span data-cfg="root">iPhone_Backup</span></code>, Формат <strong>APFS</strong>, Схема <strong>Схема разделов GUID</strong> → <strong>Стереть</strong> → <strong>Готово</strong>.
+          </div>
+        </details>
+        <div class="sub-head">Отключение проверки прав владельца и создание структуры каталогов на SSD 2 ТБ:</div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH · SUDO · ПОДГОТОВКА ТОМА ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  VOL="<span data-cfg="base">/Volumes/iPhone_Backup</span>"
+  [ -d "$VOL" ] || { echo "Volume not mounted: $VOL"; exit 1; }
+  sudo -v
+  TMP="$(mktemp)"
+  {
+    sudo diskutil disableOwnership "$VOL" &amp;&amp;
+    mkdir -p "$VOL/<span data-cfg="dir_raw">Inbox_Raw</span>" "$VOL/<span data-cfg="dir_fcp">FCP_Media</span>" \
+      "$VOL/<span data-cfg="dir_ipa">Bank_IPA</span>" "$VOL/<span data-cfg="dir_tools">_tools</span>" &amp;&amp;
+    diskutil info "$VOL" | grep -iE \
+      "File System|Mount Point|Owners|Container Free" &amp;&amp;
+    ls -ld "$VOL/<span data-cfg="dir_raw">Inbox_Raw</span>" "$VOL/<span data-cfg="dir_fcp">FCP_Media</span>" "$VOL/<span data-cfg="dir_ipa">Bank_IPA</span>"
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Эталонный вывод терминала:</strong>
+              <pre style="margin-top:6px;padding:8px 10px;border-radius:6px;background:var(--surface);border:1px solid var(--border-code);overflow-x:auto;font-size:11.5px;line-height:1.45">Password:
+File system user/group ownership disabled
+   Mount Point:               <span data-cfg="base">/Volumes/iPhone_Backup</span>
+   File System Personality:   APFS
+   Owners:                    Disabled
+   Container Free Space:      2.0 TB (1999888351232 Bytes) (exactly 3906031936 512-Byte-Units)
+drwxr-xr-x 2 ad-min staff 64 дек.  21 11:03 <span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_ipa">Bank_IPA</span>
+drwxr-xr-x 2 ad-min staff 64 дек.  21 11:03 <span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_fcp">FCP_Media</span>
+drwxr-xr-x 2 ad-min staff 64 дек.  21 11:03 <span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_raw">Inbox_Raw</span>
+OK COPY</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ШАГ 3 -->
+      <section class="step" data-step-id="m-3">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">3</span>Выгрузка 707 ГБ частями (200–250 ГБ) через «Захват изображений»</div>
+          <span class="env-tag">MacBook + iPhone · USB</span>
+        </div>
+        <div class="note">В терминале запустите <button class="cmd-chip" type="button" title="Копировать команду">caffeinate -dimsu</button> (после партии — <code>Ctrl + C</code>). Звук видео/Live Photos идёт с файлами; «Диктофон» и голосовые — на 2-й вкладке.</div>
+        <div class="callout">
+          <strong>Скорость и батарея (14 Pro Max + M1):</strong> Lightning = USB 2.0 (<strong>25–35 МБ/с</strong>), 707 ГБ = <strong>6–8 ч</strong>. Без хаба с зарядкой качаем <strong>3 партиями по ~200–250 ГБ</strong> (~2–2,5 ч): до старта Mac <strong>90–100%</strong>, iPhone на MagSafe/Qi, яркость Mac в ноль (<code>F1</code>).
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>MacBook → Finder → папка «Программы»</strong> → поиск <strong>Захват изображений</strong> (Image Capture)
+              <ul>
+                <li><strong>На iPhone:</strong> экран разблокирован (<strong>Доверять</strong> — только 1 раз при первом подключении)</li>
+                <li><strong>В «Захвате изображений»:</strong> слева кликнуть <strong>iPhone</strong> → <strong>внизу окна</strong> <strong>Импортировать в:</strong> → <strong>Другое…</strong> → <code><span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_raw">Inbox_Raw</span></code></li>
+                <li><strong>Вверху/внизу</strong> меню <strong>(•••)</strong>: снять <strong>«Удалять после импорта»</strong>, включить <strong>«Сохранять оригиналы»</strong></li>
+                <li><strong>Вверху окна</strong> включить <strong>вид списком</strong> и сортировку по <strong>Дате</strong> (от старых к новым)</li>
+                <li><strong>Партия 200–250 ГБ (3 клика):</strong> клик по 1-му файлу → прокрутить ~1/3 до границы даты (записать её) → <strong>Shift + клик</strong> → внизу справа <strong>Загрузить</strong> <em>(НЕ «Загрузить все» и НЕ «Стоп» — без битых файлов и дубликатов)</em></li>
+                <li><strong>Между партиями (при 20–25% Mac):</strong> дождаться конца → закрыть программу → <code>Ctrl + C</code> → <code>diskutil eject</code> → зарядить Mac → продолжить после зелёных галочек</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ШАГ 4 -->
+      <section class="step" data-step-id="m-4">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">4</span>Read-Only аудит выгруженных 707 ГБ до сортировки и удаления</div>
+          <span class="env-tag">MacBook · CLI Audit</span>
+        </div>
+        <div class="note">Скрипт ничего не меняет — проверяет отсутствие битых файлов нулевой длины, сверяет общий вес с 707 ГБ и раскладывает статистику по типам файлов (фото, пары Live Photos, самостоятельные видео, <code>.AAE</code>).</div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH + PYTHON3 · READ-ONLY АУДИТ INBOX_RAW ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  RAW="<span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_raw">Inbox_Raw</span>"
+  TMP="$(mktemp)"
+  {
+    python3 - "$RAW" &lt;&lt;'__AUDIT_RAW_EOF__'
+import os, sys
+from collections import Counter, defaultdict
+
+raw = sys.argv[1]
+img_e = {".HEIC", ".HEIF", ".JPG", ".JPEG", ".PNG", ".DNG", ".GIF", ".WEBP"}
+vid_e = {".MOV", ".MP4", ".M4V"}
+ext_cnt, ext_sz, zero = Counter(), Counter(), 0
+stems = defaultdict(dict)
+
+for root, _, files in os.walk(raw):
+    for f in files:
+        if f.startswith("."): continue
+        p = os.path.join(root, f)
+        sz = os.stat(p).st_size
+        if sz == 0: zero += 1
+        base, ext = os.path.splitext(f)
+        e = ext.upper() or "NOEXT"
+        ext_cnt[e] += 1; ext_sz[e] += sz
+        stems[(root, base.upper())][e] = sz
+
+lp_vids, std_vids, imgs = 0, 0, 0
+for _, m in stems.items():
+    has_img = bool(set(m) &amp; img_e)
+    for e, sz in m.items():
+        if e in img_e: imgs += 1
+        elif e in vid_e:
+            if has_img and sz &lt;= 26214400: lp_vids += 1
+            else: std_vids += 1
+
+tot_gb = sum(ext_sz.values()) / 1073741824
+print(f"TOTAL_FILES: {sum(ext_cnt.values())} | SIZE_GB: {tot_gb:.2f}")
+print(f"ZERO_BYTE_FILES: {zero}")
+print(f"IMAGES: {imgs} | STANDALONE_VIDEOS: {std_vids}")
+print(f"LIVE_PHOTO_CLIPS: {lp_vids} | AAE_SIDECARS: {ext_cnt['.AAE']}")
+for e, c in ext_cnt.most_common(8):
+    print(f"  {e}: {c} ({ext_sz[e]/1073741824:.2f} GB)")
+__AUDIT_RAW_EOF__
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и Pass/Fail-критерии</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> <code>ZERO_BYTE_FILES: 0</code>; <code>SIZE_GB</code> близок к <strong>707 ГБ</strong>; <code>STANDALONE_VIDEOS</code> сопоставим с <strong>3 932</strong>, <code>IMAGES</code> — с <strong>4 530</strong> (при наличии отредактированных копий <code>IMG_E…</code> число файлов может быть чуть выше эталона iPhone — это норма); в списке расширений оригиналы <code>.HEIC</code> и <code>.MOV</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ШАГ 5 -->
+      <section class="step" data-step-id="m-5">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">5</span>Автораскладка под Final Cut Pro (Video/ГГГГ-ММ и Photo/ГГГГ-ММ)</div>
+          <span class="env-tag">MacBook · Dry-Run → Apply</span>
+        </div>
+        <div class="note">Сначала создаём скрипт в <code><span data-cfg="dir_tools">_tools</span>/sort_fcp.py</code> и запускаем в безопасном <strong>Read-Only режиме (DRY-RUN)</strong>. Скрипт отделяет 3-секундные клипы Live Photos от настоящих видео и при перемещении по APFS работает за 2–5 секунд без перезаписи 707 ГБ и без затирания одноимённых файлов.</div>
+
+        <div class="sub-head">5А. Установка скрипта и предварительный просмотр (DRY-RUN, ничего не перемещает):</div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH · СОЗДАТЬ СКРИПТ + DRY-RUN ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  VOL="<span data-cfg="base">/Volumes/iPhone_Backup</span>"
+  SCR="$VOL/<span data-cfg="dir_tools">_tools</span>/sort_fcp.py"
+  mkdir -p "$VOL/<span data-cfg="dir_tools">_tools</span>"
+  cat &lt;&lt;'__SORT_FCP_EOF__' &gt; "${SCR}.tmp"
+import os, sys
+from datetime import datetime
+from collections import Counter, defaultdict
+
+IMG = {".HEIC",".HEIF",".JPG",".JPEG",".PNG",".DNG",".GIF",".WEBP"}
+VID = {".MOV",".MP4",".M4V"}
+
+def get_ym(p):
+    st = os.stat(p)
+    bt = getattr(st, "st_birthtime", 0)
+    ts = [t for t in (bt, st.st_mtime) if t and t &gt; 946684800]
+    dt = datetime.fromtimestamp(min(ts) if ts else st.st_mtime)
+    return dt.strftime("%Y-%m")
+
+def uniq_path(dst):
+    if not os.path.exists(dst): return dst
+    b, e = os.path.splitext(dst)
+    i = 1
+    while os.path.exists(f"{b}_dup{i}{e}"): i += 1
+    return f"{b}_dup{i}{e}"
+
+def main():
+    raw, out = sys.argv[1], sys.argv[2]
+    apply = "--apply" in sys.argv[3:]
+    groups = defaultdict(list)
+    for r, _, fs in os.walk(raw):
+        for f in fs:
+            if f.startswith("."): continue
+            b, e = os.path.splitext(f)
+            groups[(r, b.upper())].append((f, e.upper(), os.path.join(r, f)))
+
+    stats = Counter()
+    dups, moved = 0, 0
+    for (_, _), items in groups.items():
+        exts = {e for _, e, _ in items}
+        has_img = bool(exts &amp; IMG)
+        has_vid = bool(exts &amp; VID)
+        ym = min(get_ym(p) for _, _, p in items)
+        for f, e, src in items:
+            sz = os.stat(src).st_size
+            if e in VID and (not has_img or sz &gt; 26214400):
+                bucket = "Video"
+            elif e == ".AAE" and not has_img and has_vid:
+                bucket = "Video"
+            else:
+                bucket = "Photo"
+            ddir = os.path.join(out, bucket, ym)
+            dst = os.path.join(ddir, f)
+            stats[(bucket, ym)] += 1
+            if apply:
+                os.makedirs(ddir, exist_ok=True)
+                fin = uniq_path(dst)
+                if fin != dst: dups += 1
+                os.replace(src, fin)
+                moved += 1
+
+    mode = "APPLIED" if apply else "DRY-RUN"
+    print(f"MODE: {mode} | TOTAL_PLANNED: {sum(stats.values())}")
+    if apply: print(f"MOVED: {moved} | RENAMED_DUPS: {dups}")
+    v_tot = sum(c for (b, _), c in stats.items() if b == "Video")
+    p_tot = sum(c for (b, _), c in stats.items() if b == "Photo")
+    print(f"Video: {v_tot} files | Photo (+Live/AAE): {p_tot} files")
+    for (b, ym), c in sorted(stats.items())[:12]:
+        print(f"  {b}/{ym}: {c}")
+    if len(stats) &gt; 12:
+        print(f"  ... total month folders: {len(stats)}")
+
+if __name__ == "__main__":
+    main()
+__SORT_FCP_EOF__
+  mv -f "${SCR}.tmp" "$SCR"
+  TMP="$(mktemp)"
+  {
+    python3 "$SCR" "$VOL/<span data-cfg="dir_raw">Inbox_Raw</span>" "$VOL/<span data-cfg="dir_fcp">FCP_Media</span>"
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат DRY-RUN</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> <code>MODE: DRY-RUN</code>, число файлов в <code>Video</code> близко к <strong>3 932</strong>, в <code>Photo (+Live/AAE)</code> — ваши фото + парные клипы Live Photos; папки распределены по реальным годам и месяцам (например, <code>Video/2025-07</code>).
+            </div>
+          </details>
+        </div>
+
+        <div class="sub-head">5Б. Применение раскладки (только после проверки вывода DRY-RUN выше):</div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH · APPLY РАСКЛАДКИ APFS ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  VOL="<span data-cfg="base">/Volumes/iPhone_Backup</span>"
+  TMP="$(mktemp)"
+  {
+    python3 "$VOL/<span data-cfg="dir_tools">_tools</span>/sort_fcp.py" \
+      "$VOL/<span data-cfg="dir_raw">Inbox_Raw</span>" "$VOL/<span data-cfg="dir_fcp">FCP_Media</span>" --apply &amp;&amp;
+    echo "=== REMAINING IN INBOX_RAW ===" &amp;&amp;
+    find "$VOL/<span data-cfg="dir_raw">Inbox_Raw</span>" -type f ! -name ".*" | wc -l &amp;&amp;
+    du -sh "$VOL/<span data-cfg="dir_fcp">FCP_Media</span>/Video" "$VOL/<span data-cfg="dir_fcp">FCP_Media</span>/Photo"
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат APPLY</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> <code>MODE: APPLIED</code>, <code>REMAINING IN INBOX_RAW</code> равно <code>0</code>, сумма размеров <code><span data-cfg="dir_fcp">FCP_Media</span>/Video</code> + <code><span data-cfg="dir_fcp">FCP_Media</span>/Photo</code> равна исходным ~707 ГБ, маркер <code>OK COPY</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ШАГ 6 -->
+      <section class="step" data-step-id="m-6">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">6</span>Тест в Final Cut Pro и полная очистка галереи старого iPhone</div>
+          <span class="env-tag">FCP + Старый iPhone</span>
+        </div>
+        <div class="callout">
+          <strong>Точка невозврата:</strong> после очистки альбома «Недавно удалённые» внешний SSD 2 ТБ станет единственной копией ваших 707 ГБ. Удаляйте фото/видео с iPhone <strong>только после</strong> того, как выборочно откроете ролики разных лет с SSD и убедитесь, что они воспроизводятся со звуком!
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Проверка воспроизведения и правила для Final Cut Pro:</strong>
+              <ul>
+                <li>Открыть 5–10 случайных видео разных лет из <code><span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_fcp">FCP_Media</span>/Video/</code> (проверить картинку и звук)</li>
+                <li>При будущем импорте в <strong>Final Cut Pro</strong>: создать библиотеку <code>.fcpbundle</code> на том же SSD 2 ТБ, в окне импорта обязательно выбрать <strong>Leave files in place</strong> <em>(оставить файлы на месте — не удваивать 707 ГБ!)</em> и отметить <strong>From folders</strong> для авто-тегов по месяцам</li>
+              </ul>
+            </li>
+            <li><strong>Очистка старого iPhone (чтобы бэкап стал лёгким и чистым):</strong>
+              <ul>
+                <li>Удалить все фото и видео на старом iPhone <em>(можно через «Захват изображений» → выделить все → кнопка удаления, либо вручную в приложении «Фото»)</em></li>
+                <li><strong>ОБЯЗАТЕЛЬНО:</strong> в приложении <strong>Фото</strong> открыть <strong>Коллекции → Недавно удалённые → Выбрать → Удалить все</strong> <em>(иначе 707 ГБ останутся в памяти и попадут в бэкапы!)</em></li>
+                <li>Проверить <strong>Настройки → Основные → Хранилище iPhone → Фото</strong> — объём должен упасть до <strong>~0 ГБ</strong> (освободится ~700+ ГБ)</li>
+                <li>Вернуть <strong>Настройки → Экран и яркость → Автоблокировка</strong> на привычное время</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="next-tab-wrap">
+        <button class="next-tab-btn" id="goTabMigrate" type="button">
+          <span>Перейти ко 2-й вкладке: Двойной бэкап и Trade-in</span>
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- ВКЛАДКА 2: ДВОЙНОЙ ЛЁГКИЙ БЭКАП (SSD + ICLOUD) → TRADE-IN         -->
+    <!-- ================================================================= -->
+    <main id="tab-migrate" class="steps tab-panel">
+      <div class="summary-bar">
+        <strong>Этап 2 — Двойной лёгкий бэкап очищенного iPhone (SSD 2 ТБ + временный iCloud 5 ГБ) и переезд на новый iPhone 1 ТБ.</strong>
+        После удаления 707 ГБ фото и видео чистый бэкап (чаты, настройки, пароли, «Здоровье», данные 361 приложения) займёт ориентировочно <strong>50–150 ГБ</strong>.
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="tag-title">Копия 1: Локальный Finder на SSD 2 ТБ</span>
+            Через симлинк в обход 94 ГБ MacBook. Восстанавливается по кабелю быстрее всего, не зависит от интернета.
+          </div>
+          <div class="summary-item">
+            <span class="tag-title">Копия 2: Временный iCloud (тариф 5 ГБ)</span>
+            Бесплатная облачная страховка на 21 день через «Подготовка к новому iPhone» (без покупки подписки).
+          </div>
+        </div>
+      </div>
+
+      <!-- ШАГ 1 -->
+      <section class="step open" data-step-id="tr-1">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">1</span>Read-Only проверка старой папки бэкапа (7 окт. 2024) и очищенного iPhone</div>
+          <span class="env-tag">MacBook · Read-Only</span>
+        </div>
+        <div class="note">Перед созданием симлинка для Finder убедимся на 100%, что обнаруженная ранее папка бэкапа от 7 октября 2024 года действительно пуста и на MacBook нет нужных старых копий.</div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH · READ-ONLY ПРОВЕРКА MOBILESYNC ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  BDIR="$HOME/Library/Application Support/MobileSync/Backup"
+  VOL="<span data-cfg="base">/Volumes/iPhone_Backup</span>"
+  TMP="$(mktemp)"
+  {
+    echo "=== BACKUP DIR LINK/TYPE ==="
+    ls -ld "$BDIR" 2&gt;/dev/null || echo "missing"
+    echo "=== FILES INSIDE BACKUP DIR ==="
+    find "$BDIR" -mindepth 1 -maxdepth 3 2&gt;/dev/null || echo "none"
+    du -sh "$BDIR" 2&gt;/dev/null || true
+    echo "=== SSD FREE SPACE ==="
+    df -h "$VOL" "$HOME"
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> размер <code>$BDIR</code> равен <code>0B</code> (внутри только один пустой каталог от окт. 2024, файлов нет); на <code><span data-cfg="base">/Volumes/iPhone_Backup</span></code> свободно &gt; 1 ТБ; на старом iPhone раздел «Фото» уже очищен (~0 ГБ).
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ШАГ 2 -->
+      <section class="step" data-step-id="tr-2">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">2</span>Копия №1: Зашифрованный бэкап Finder напрямую на SSD 2 ТБ (через симлинк)</div>
+          <span class="env-tag">MacBook · Finder + CLI</span>
+        </div>
+        <div class="note"><strong>Предусловие (один раз):</strong> выдайте «Терминалу» разрешение в <code>Системные настройки → Конфиденциальность и безопасность → Доступ к диску</code> (иначе macOS запретит трогать <code>MobileSync</code>). Если на Шаге 1 папка <code>Backup</code> подтвердилась пустой, переводим её на SSD 2 ТБ через безопасный перенос в <code>Backup.bak_...</code> + симлинк.</div>
+
+        <div class="sub-head">2А. Подключение симлинка MobileSync/Backup → <span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_backup">MobileSync_Backup</span>:</div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH · СОЗДАНИЕ СИМЛИНКА FINDER ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  BASE="$HOME/Library/Application Support/MobileSync"
+  BDIR="$BASE/Backup"
+  DST="<span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_backup">MobileSync_Backup</span>"
+  [ -d "<span data-cfg="base">/Volumes/iPhone_Backup</span>" ] || { echo "Mount SSD first"; exit 1; }
+  TMP="$(mktemp)"
+  {
+    mkdir -p "$BASE" "$DST"
+    if [ -L "$BDIR" ]; then
+      echo "Symlink already exists:"
+      ls -ld "$BDIR"
+    else
+      [ -d "$BDIR" ] &amp;&amp; mv "$BDIR" "${BDIR}.bak_$(date +%Y%m%d_%H%M%S)"
+      ln -s "$DST" "$BDIR"
+      ls -ld "$BDIR"
+    fi
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат 2А</summary>
+            <div class="expected-body">
+              <strong>Pass-критерий:</strong> строка вида <code>lrwxr-xr-x ... Backup -&gt; <span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_backup">MobileSync_Backup</span></code> и <code>OK COPY</code>. Старая папка не удалена, а безопасно переименована в <code>Backup.bak_...</code>.
+            </div>
+          </details>
+        </div>
+
+        <div class="sub-head">2Б. Создание зашифрованной копии в Finder и CLI-верификация:</div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li>Подключить очищенный старый <strong>iPhone</strong> кабелем к MacBook → открыть <strong>Finder</strong> → выбрать <strong>iPhone</strong> в боковом меню
+              <ul>
+                <li>Вкладка <strong>Основные</strong> → выбрать <strong>Создавать резервные копии всех данных iPhone на этом Mac</strong></li>
+                <li>Поставить галочку <strong>Шифровать локальную резервную копию</strong> → задать пароль и <strong>записать его отдельно</strong> <em>(Apple не восстанавливает забытый пароль!)</em></li>
+                <li>Нажать <strong>Создать резервную копию сейчас</strong> → дождаться окончания → открыть <strong>Управление резервными копиями…</strong> и проверить наличие <strong>значка замка</strong> и сегодняшней даты</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH · ВЕРИФИКАЦИЯ БЭКАПА НА SSD 2 ТБ ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  DST="<span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_backup">MobileSync_Backup</span>"
+  TMP="$(mktemp)"
+  {
+    du -sh "$DST"
+    find "$DST" -maxdepth 2 \
+      \( -name "Manifest.db" -o -name "Status.plist" -o -name "Info.plist" \)
+    echo "=== STATUS.PLIST SNAPSHOT ==="
+    for f in "$DST"/*/Status.plist; do
+      [ -f "$f" ] &amp;&amp; plutil -p "$f" | grep -iE "SnapshotState|BackupState|Date"
+    done
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат верификации 2Б</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> размер <code>$DST</code> соответствует оставшимся данным iPhone (~50–150 ГБ); присутствуют <code>Manifest.db</code>, <code>Info.plist</code>, <code>Status.plist</code>; в <code>Status.plist</code> указано <code>"SnapshotState" =&gt; "finished"</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ШАГ 3 -->
+      <section class="step" data-step-id="tr-3">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">3</span>Копия №2 (страховка): Бесплатный временный iCloud на тарифе 5 ГБ</div>
+          <span class="env-tag">iPhone · Wi-Fi + Зарядка</span>
+        </div>
+        <div class="note">Без 707 ГБ фото выгрузка во временный iCloud займёт всего <strong>1,5–4 часа</strong>. Подписку iCloud+ покупать <strong>не нужно</strong>, постоянную синхронизацию «Фото iCloud» оставляем <strong>ВЫКЛ</strong>.</div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li>Подключить iPhone к <strong>розетке</strong> и стабильному домашнему <strong>Wi-Fi</strong>; выключить <strong>Режим энергосбережения</strong> и <strong>VPN</strong></li>
+            <li><strong>Настройки</strong> → <strong>Основные</strong> → <strong>Перенос или сброс iPhone</strong> → блок <strong>Подготовка к новому iPhone</strong> → <strong>Приступить</strong>
+              <ul>
+                <li>Если бэкап iCloud был выключен → <strong>Включить копирование для переноса</strong></li>
+                <li>На экране о <strong>бесплатном дополнительном месте в iCloud</strong> → <strong>Продолжить</strong></li>
+                <li>Выбрать <strong>Перенести все данные приложений с помощью iCloud</strong> → <strong>Готово</strong></li>
+              </ul>
+            </li>
+            <li><strong>Pass/Fail аудит после завершения выгрузки:</strong>
+              <ul>
+                <li>На главном экране <strong>Настроек</strong> под вашим именем исчезла полоса загрузки и висит отсчёт <strong>21 день</strong></li>
+                <li><strong>Настройки → Ваше имя → iCloud → Резервная копия в iCloud</strong> → сегодняшняя дата без ошибок; внутри <strong>[Этот iPhone]</strong> размер копии сопоставим с размером локальной копии на SSD (отмечены нужные мессенджеры и «Файлы»)</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ШАГ 4 -->
+      <section class="step" data-step-id="tr-4">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">4</span>
+            Шлюз перед сбросом: Приложения (.ipa), Telegram и 2FA
+          </div>
+          <span class="env-tag">Контроль ДО Шага 5</span>
+        </div>
+        <div class="callout">
+          <strong>Критично:</strong> удалённые из App Store
+          приложения, активные сессии Telegram и локальные
+          коды 2FA не перенесутся сами через резервную копию
+          Finder или iCloud. Полностью закройте вкладки 3, 4
+          и 5 <strong>до</strong> стирания старого iPhone!
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Вкладка «3. Приложения (.ipa)»:</strong>
+              выгрузить нужные банковские и удалённые
+              приложения через официальный Apple Configurator
+              в папку <code><span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_ipa">Bank_IPA</span>/</code>
+              и выполнить Read-Only аудит целостности.</li>
+            <li><strong>Вкладка «4. Telegram»:</strong>
+              поднять две независимые страховочные сессии
+              (на Google Pixel и на MacBook Air M1) и
+              выдержать обязательный <strong>24-часовой
+              карантин</strong> перед стиранием iPhone.</li>
+            <li><strong>Вкладка «5. Google Auth»:</strong>
+              перенести коды 2FA (через аккаунт Google с
+              сохранёнными 8-значными резервными кодами либо
+              офлайн через экспорт QR-кодов), сверить 6-значные
+              цифры и отдельно проверить Яндекс Ключ /
+              Microsoft Authenticator (если используются).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ШАГ 5 -->
+      <section class="step" data-step-id="tr-5">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">5</span>Подготовка к Trade-in (restore:), стирание iPhone и безопасный Eject SSD</div>
+          <span class="env-tag">Дома → restore:</span>
+        </div>
+        <div class="callout">
+          <strong>Можно ли стереть iPhone дома заранее перед поездкой?</strong><br>
+          <strong>Да — и это безопаснее для приватности.</strong> Сделайте сброс <strong>только после 100% PASS</strong> всех проверок (707 ГБ на SSD + Копия №1 Finder + Копия №2 iCloud + Банки + 2FA). Оставьте заряд ≥ 50–60%: в restore: сотрудник активирует чистый телефон без Apple ID для осмотра экрана, камер, батареи и IMEI.
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Обязательно сделать ДОМА до выезда:</strong>
+              <ul>
+                <li><strong>Выключить «Защиту украденного устройства»:</strong> <strong>Настройки</strong> → <strong>Face ID и код-пароль</strong> <em>(иначе в магазине сработает часовая задержка блокировки!)</em></li>
+                <li>Разорвать пару с <strong>Apple Watch</strong> (если есть) через приложение <strong>Watch</strong></li>
+                <li>Проверить процедуру перевыпуска <strong>eSIM</strong>; взять <strong>паспорт РФ</strong></li>
+              </ul>
+            </li>
+            <li><strong>Стирание старого iPhone (дома перед выездом ИЛИ в restore: после оценки):</strong>
+              <ul>
+                <li>Достать физическую <strong>SIM-карту</strong></li>
+                <li><strong>Настройки</strong> → <strong>Ваше имя</strong> → <strong>Выйти</strong> <em>(отключит «Найти iPhone» / Activation Lock)</em></li>
+                <li><strong>Настройки</strong> → <strong>Основные</strong> → <strong>Перенос или сброс iPhone</strong> → <strong>Стереть контент и настройки</strong> <em>(удалить данные и eSIM)</em></li>
+                <li>Дождаться экрана приветствия <strong>«Привет / Hello»</strong></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div class="sub-head">Безопасное извлечение SSD 2 ТБ на MacBook (никогда не выдёргивать кабель до Eject!):</div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH · SAFE EJECT SSD ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  VOL="<span data-cfg="base">/Volumes/iPhone_Backup</span>"
+  TMP="$(mktemp)"
+  {
+    lsof "$VOL" 2&gt;/dev/null | head -n 15 || true
+    diskutil eject "$VOL"
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Ожидаемый вывод:</strong> <code>Disk <span data-cfg="base">/Volumes/iPhone_Backup</span> ejected</code> и <code>OK COPY</code>. Только после этого отключайте кабель SSD.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ШАГ 6 -->
+      <section class="step" data-step-id="tr-6">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">6</span>Восстановление нового iPhone 1 ТБ, откат симлинка и финальная сверка</div>
+          <span class="env-tag">Новый iPhone 1 ТБ + Mac</span>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Вариант А (быстрее и надёжнее) — восстановление по кабелю с SSD 2 ТБ через Finder:</strong>
+              <ul>
+                <li>Подключить SSD 2 ТБ (<code><span data-cfg="base">/Volumes/iPhone_Backup</span></code>) и новый iPhone 1 ТБ к MacBook</li>
+                <li>На новом iPhone на экране <strong>Приложения и данные</strong> выбрать <strong>Восстановить с Mac или ПК</strong></li>
+                <li>В <strong>Finder</strong> выбрать вашу зашифрованную копию → ввести пароль шифрования → дождаться завершения</li>
+              </ul>
+            </li>
+            <li><strong>Вариант Б (запасной) — восстановление по Wi-Fi из временного iCloud:</strong>
+              <ul>
+                <li>На экране <strong>Приложения и данные</strong> выбрать <strong>Восстановить из копии в iCloud</strong> → войти в Аккаунт Apple → выбрать копию из Шага 3</li>
+                <li>После восстановления временная копия в облаке удалится сама через 7 дней</li>
+              </ul>
+            </li>
+            <li><strong>Финальная донастройка на новом iPhone 1 ТБ:</strong>
+              <ul>
+                <li>Поставить <code>.ipa</code> через <strong>Apple Configurator</strong> (вкладка <strong>«3. Приложения (.ipa)»</strong>, Шаг 4) из <code><span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_ipa">Bank_IPA</span>/</code></li>
+                <li>Вернуть <strong>Telegram</strong> (вкладка <strong>«4. Telegram»</strong>, Шаг 5) и <strong>Google Authenticator</strong> (вкладка <strong>«5. Google Auth»</strong>, Шаг 5), настроить <strong>Face ID</strong>, <strong>Apple Pay</strong>, перевыпустить <strong>eSIM</strong></li>
+                <li>Убедиться в <strong>Хранилище iPhone</strong>, что старых 707 ГБ фото нет и свободно <strong>~750–800 ГБ</strong></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div class="sub-head">Откат симлинка на MacBook (выполнить ПОСЛЕ успешного запуска нового iPhone):</div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH · УБРАТЬ СИМЛИНК MOBILESYNC ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  BDIR="$HOME/Library/Application Support/MobileSync/Backup"
+  TMP="$(mktemp)"
+  {
+    if [ -L "$BDIR" ]; then
+      rm "$BDIR" &amp;&amp; mkdir -p "$BDIR" &amp;&amp;
+      echo "Symlink removed; local Backup dir restored:" &amp;&amp;
+      ls -ld "$BDIR"
+    else
+      echo "Not a symlink (no changes made):"
+      ls -ld "$BDIR" 2&gt;/dev/null || echo "missing"
+    fi
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат отката</summary>
+            <div class="expected-body">
+              <strong>Pass-критерий:</strong> симлинк удалён (сама папка копии на <code><span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_backup">MobileSync_Backup</span></code> при этом остаётся целой!), восстановлена обычная пустая директория <code>drwxr-xr-x ... Backup</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================== -->
+    <!-- ВКЛАДКА 3: ПРИЛОЖЕНИЯ И БАНКИ РФ (.IPA)               -->
+    <!-- ===================================================== -->
+    <main id="tab-ipa" class="steps tab-panel">
+      <div class="summary-bar">
+        <strong>Этап 3 — Выгрузка и установка приложений
+        (.ipa) через официальный Apple Configurator.</strong>
+        Бесплатный клиент Apple авторизуется нативно (без
+        ошибок GSA <code>-29004</code>), скачивает оригинальные
+        подписанные <code>.ipa</code> из истории покупок вашего
+        Apple Account во временный кэш, откуда скрипт сохраняет
+        их в <code><span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_ipa">Bank_IPA</span>/</code>.
+      </div>
+
+      <section class="step open" data-step-id="ipa-1">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">1</span>
+            Подготовка и пауза загрузки в Apple Configurator
+          </div>
+          <span class="env-tag">MacBook + старый iPhone</span>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>1. Установка:</strong> откройте
+              <strong>Finder → Программы → App Store</strong>,
+              найдите и установите официальный <strong>Apple
+              Configurator</strong> (бесплатный, от Apple).</li>
+            <li><strong>2. Вход в аккаунт:</strong> откройте
+              <strong>Finder → Программы → Apple
+              Configurator</strong> → в верхнем меню выберите
+              <strong>Учётная запись (Account) → Войти
+              (Sign In)</strong> и войдите в тот же <strong>Apple
+              Account</strong>, на который куплены или скачаны
+              нужные приложения.</li>
+            <li><strong>3. Подключение:</strong> подключите
+              <strong>старый iPhone</strong> кабелем (экран
+              разблокирован) и подключите внешний SSD
+              <code><span data-cfg="base">/Volumes/iPhone_Backup</span></code>.</li>
+            <li><strong>4. Меню установки:</strong> в окне
+              Apple Configurator <strong>дважды кликните по
+              значку вашего iPhone</strong> → в верхнем меню
+              нажмите <strong>Добавить (Add) → Приложения…
+              (Apps…)</strong>.</li>
+            <li><strong>5. Выбор приложений:</strong> в списке
+              покупок выберите нужное приложение, которое
+              <strong>уже установлено на старом iPhone</strong>
+              (лучше брать по 1–2 штуки за раз), и нажмите
+              <strong>Добавить (Add)</strong> — конфликт с уже
+              установленной версией остановит установку и
+              откроет диалог паузы.</li>
+            <li><em>Если нужного удалённого банковского
+              приложения нет в списке покупок (или сервер
+              выдаёт ошибку загрузки), значит Apple сняла его
+              даже с серверов истории покупок — используйте
+              веб-версию (PWA) на экране «Домой» или
+              официальную установку в отделении банка.</em></li>
+          </ul>
+        </div>
+        <div class="callout">
+          <strong>6. Критическая пауза:</strong> когда
+          скачивание дойдёт до конца и появится окно
+          <em>«Приложение уже существует на iPhone… Заменить /
+          Пропустить / Остановить?»</em> — <strong>НИЧЕГО НЕ
+          НАЖИМАЙТЕ</strong> в этом окне! Пока диалог открыт,
+          готовый файл <code>.ipa</code> лежит во временном
+          кэше Apple Configurator; как только нажмёте любую
+          кнопку, файл удалится.
+        </div>
+      </section>
+
+      <section class="step" data-step-id="ipa-2">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">2</span>
+            Перехват .ipa из кэша Apple Configurator на SSD
+          </div>
+          <span class="env-tag">MacBook · Zsh</span>
+        </div>
+        <div class="note">
+          <strong>Права macOS (TCC):</strong> если при первом
+          запуске команды macOS спросит разрешение на доступ
+          Терминала к данным других программ — нажмите
+          <strong>Разрешить</strong>.
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH · ПЕРЕХВАТ .IPA ИЗ APPLE CONFIGURATOR ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  DST="<span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_ipa">Bank_IPA</span>"
+  B="$HOME/Library/Group Containers/"
+  B+="K36BKF7T3D.group.com.apple.configurator/"
+  MOB="${B}Library/Caches/Assets/TemporaryItems/MobileApps"
+  TMP="$(mktemp)"
+  {
+    [ -d "<span data-cfg="base">/Volumes/iPhone_Backup</span>" ] || { echo "NO_SSD"; exit 1; }
+    mkdir -p "$DST" &amp;&amp; [ -d "$MOB" ] || { echo "NO_MOB"; exit 1; }
+    python3 - "$MOB" "$DST" &lt;&lt;'__WIKI3_GRAB_IPA_EOF__'
+import os, plistlib as pl, re, shutil, sys, time, zipfile as zf
+
+mob, dst = sys.argv[1], sys.argv[2]
+cs = [(os.path.join(r, f), f, os.stat(os.path.join(r, f)).st_size)
+      for r, _, fs in os.walk(mob) for f in fs if not f.startswith(".")]
+cs = [x for x in cs if x[2] &gt; 0]
+if not cs: print("NO_FILES_IN_MOBILEAPPS"); sys.exit(2)
+
+cl = lambda s: re.sub(
+    r"\s+", "_", re.sub(r'[\\/:*?"&lt;&gt;|\x00-\x1f]+', "_", s).strip()
+).strip("._")[:50]
+
+added, al = [], 0
+for src, orig, sz in sorted(cs):
+    if not zf.is_zipfile(src): continue
+    with zf.ZipFile(src, "r") as z:
+        ns = z.namelist()
+        if not any(n.startswith("Payload/") for n in ns): continue
+        dm = (pl.loads(z.read("iTunesMetadata.plist"))
+              if "iTunesMetadata.plist" in ns else {})
+        ip = [n for n in ns if n.endswith(".app/Info.plist")
+              and n.startswith("Payload/") and n.count("/") == 2]
+        di = pl.loads(z.read(ip[0])) if ip else {}
+    app = str(dm.get("itemName") or di.get("CFBundleDisplayName")
+              or di.get("CFBundleName") or "")
+    ver = str(dm.get("bundleShortVersionString")
+              or di.get("CFBundleShortVersionString") or "")
+    bid = str(dm.get("softwareVersionBundleId")
+              or di.get("CFBundleIdentifier") or "")
+    st = os.path.splitext(orig)[0]
+    fn = "_".join(x for x in (cl(app), cl(ver), cl(st)) if x) + ".ipa"
+    out = os.path.join(dst, fn)
+    if os.path.exists(out):
+        if os.stat(out).st_size == sz:
+            print(f"ALREADY: {fn}"); al += 1; continue
+        bs, ex = os.path.splitext(fn); i = 1
+        while os.path.exists(os.path.join(dst, f"{bs}_{i}{ex}")): i += 1
+        out = os.path.join(dst, f"{bs}_{i}{ex}")
+    t = out + ".tmp"
+    shutil.copyfile(src, t); os.replace(t, out); os.utime(out, None)
+    assert os.stat(out).st_size == sz
+    nm = os.path.basename(out)
+    added.append((nm, sz))
+    print(f"SAVED: {nm} ({sz/1048576:.1f} MB) | {bid}")
+
+if not added and al == 0: sys.exit(3)
+
+ns = {x[0] for x in added}
+rows = []
+for f in os.listdir(dst):
+    p = os.path.join(dst, f)
+    if not f.startswith(".") and os.path.isfile(p):
+        s = os.stat(p)
+        ct = getattr(s, "st_birthtime", s.st_mtime)
+        rows.append((ct, s.st_mtime, f, s.st_size))
+rows.sort()
+
+print("\n=== BANK_IPA (ПО ДАТЕ, НОВЫЕ ВНИЗУ) ===")
+for i, (ct, _, f, sz) in enumerate(rows, 1):
+    dt = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(ct))
+    mk = " [NEW]" if f in ns else ""
+    print(f"{i:2d}. {dt} | {sz/1048576:6.1f} MB | {f}{mk}")
+
+print(f"\n=== ДОБАВЛЕНО: {len(added)} | БЫЛИ: {al} "
+      f"| ВСЕГО: {len(rows)} ===")
+for nm, sz in added:
+    print(f"  + {nm} ({sz/1048576:.1f} MB)")
+__WIKI3_GRAB_IPA_EOF__
+    [ $? -eq 0 ] || exit 1
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary>
+              <svg viewBox="0 0 24 24"><polyline
+                points="9 18 15 12 9 6"></polyline></svg>
+              Ожидаемый результат перехвата .ipa
+            </summary>
+            <div class="expected-body">
+              <strong>Pass-критерий:</strong> список
+              <code><span data-cfg="dir_ipa">Bank_IPA</span></code> отсортирован по дате
+              создания (новые внизу с меткой
+              <code>[NEW]</code>), строка <code>ДОБАВЛЕНО: N</code>
+              с перечнем <code>+ &lt;файл&gt;.ipa</code> и
+              <code>OK COPY</code>.
+            </div>
+          </details>
+        </div>
+        <div class="note">
+          <strong>Завершение цикла:</strong> только
+          <strong>после</strong> появления <code>SAVED:</code>
+          и <code>OK COPY</code> вернитесь в Apple Configurator
+          и нажмите <strong>Пропустить (Skip)</strong> или
+          <strong>Остановить (Stop)</strong> — старый iPhone
+          не изменится, а кэш очистится. Повторите цикл для
+          остальных приложений (уже сохранённые скрипт
+          пропустит со статусом <code>ALREADY:</code>).
+        </div>
+      </section>
+
+      <section class="step" data-step-id="ipa-3">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">3</span>
+            Read-Only аудит целостности всех .ipa в <span data-cfg="dir_ipa">Bank_IPA</span>
+          </div>
+          <span class="env-tag">MacBook · Zsh</span>
+        </div>
+        <div class="note">
+          Выполните Read-Only проверку <strong>после</strong>
+          сбора всех нужных приложений и закрытия диалогов
+          Apple Configurator. Скрипт проверяет каждый файл в
+          <code><span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_ipa">Bank_IPA</span>/</code> на валидность
+          ZIP-архива, наличие каталога <code>Payload/</code> и
+          считывает название, версию и Bundle ID из
+          <code>iTunesMetadata.plist</code> /
+          <code>Info.plist</code> без изменения файлов.
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH · READ-ONLY АУДИТ BANK_IPA ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  DST="<span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_ipa">Bank_IPA</span>"
+  TMP="$(mktemp)"
+  {
+    [ -d "$DST" ] || { echo "NO_DIR: $DST"; exit 1; }
+    python3 - "$DST" &lt;&lt;'__WIKI3_RO_IPA_EOF__'
+import os, plistlib, re, sys, zipfile
+
+dst = sys.argv[1]
+fs = sorted(f for f in os.listdir(dst) if not f.startswith("."))
+print(f"BANK_IPA_FILES: {len(fs)}")
+bad = 0
+for f in fs:
+    p = os.path.join(dst, f)
+    if not os.path.isfile(p):
+        continue
+    sz = os.stat(p).st_size
+    ok_z = zipfile.is_zipfile(p)
+    has_p = False
+    app = ver = bid = ""
+    if ok_z:
+        with zipfile.ZipFile(p, "r") as zf:
+            ns = zf.namelist()
+            has_p = any(n.startswith("Payload/") for n in ns)
+            dm = (plistlib.loads(zf.read("iTunesMetadata.plist"))
+                  if "iTunesMetadata.plist" in ns else {})
+            ip = [n for n in ns
+                  if re.match(r"^Payload/[^/]+\.app/Info\.plist$", n)]
+            di = plistlib.loads(zf.read(ip[0])) if ip else {}
+            app = str(dm.get("itemName")
+                      or di.get("CFBundleDisplayName")
+                      or di.get("CFBundleName") or "")
+            ver = str(dm.get("bundleShortVersionString")
+                      or di.get("CFBundleShortVersionString") or "")
+            bid = str(dm.get("softwareVersionBundleId")
+                      or di.get("CFBundleIdentifier") or "")
+    if not (ok_z and has_p and sz &gt; 0):
+        bad += 1
+    print(f"FILE: {f} | {sz/1048576:.1f} MB | zip={ok_z} payload={has_p}")
+    if app or bid:
+        print(f"  META: app={app!r} ver={ver!r} id={bid!r}")
+print(f"AUDIT_BAD: {bad}")
+sys.exit(1 if bad or not fs else 0)
+__WIKI3_RO_IPA_EOF__
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary>
+              <svg viewBox="0 0 24 24"><polyline
+                points="9 18 15 12 9 6"></polyline></svg>
+              Ожидаемый результат Read-Only аудита
+            </summary>
+            <div class="expected-body">
+              <strong>Pass-критерий:</strong> счётчик
+              <code>BANK_IPA_FILES</code> совпадает с числом
+              сохранённых файлов, у каждого файла указано
+              <code>zip=True payload=True</code> и корректные
+              <code>META:</code>, а итоговый счётчик ошибок равен
+              <code>AUDIT_BAD: 0</code> (маркер
+              <code>OK COPY</code>).
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="step" data-step-id="ipa-4">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">4</span>
+            Установка сохранённых .ipa на новый iPhone 1 ТБ
+          </div>
+          <span class="env-tag">Новый iPhone 1 ТБ + Mac</span>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li>Выполнять <strong>после</strong> восстановления
+              резервной копии на новом iPhone (вкладка
+              <strong>«2. Бэкап (SSD + iCloud)»</strong>, Шаг 6)
+              и входа на новом телефоне в тот же <strong>Apple
+              Account</strong> <em>(файлы <code>.ipa</code>
+              защищены FairPlay DRM и работают только с вашим
+              аккаунтом)</em>.</li>
+            <li>Подключите разблокированный новый iPhone 1 ТБ и
+              внешний SSD <code><span data-cfg="base">/Volumes/iPhone_Backup</span></code> к
+              MacBook.</li>
+            <li>Откройте <strong>Finder → Программы → Apple
+              Configurator</strong> (проверьте вход в меню
+              <strong>Учётная запись (Account)</strong> под тем
+              же Apple Account) и <strong>дважды кликните по
+              значку нового iPhone</strong>.</li>
+            <li>В верхнем меню нажмите <strong>Добавить (Add) →
+              Приложения… (Apps…) → Выбрать на моём Mac…
+              (Choose from my Mac…)</strong>, перейдите в
+              <code><span data-cfg="base">/Volumes/iPhone_Backup</span>/<span data-cfg="dir_ipa">Bank_IPA</span>/</code>, выделите
+              нужные файлы <code>.ipa</code> и нажмите
+              <strong>Добавить (Add)</strong>.</li>
+            <li>Дождитесь завершения установки, откройте
+              перенесённые приложения на новом iPhone и
+              проверьте вход в каждый банк и сервис.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- ВКЛАДКА 4: TELEGRAM БЕЗ SMS + 2FA -->
+    <main id="tab-tg2fa" class="steps tab-panel">
+      <div class="summary-bar">
+        <strong>Этап 4 — Telegram без SMS.</strong> Два независимых моста (<strong>Google Pixel 6a</strong> + <strong>MacBook Air M1</strong>) и 24 ч карантин.
+      </div>
+      <section class="step open" data-step-id="tg-1">
+        <div class="step-head"><div class="step-title"><span class="num" title="Отметить шаг выполненным">1</span>Старый iPhone: подготовка Telegram</div><span class="env-tag">Старый iPhone</span></div>
+        <div class="tree-box"><ul class="tree">
+          <li><strong>Конфиденциальность → Облачный пароль</strong>: включить пароль + независимую почту восстановления; сохранить в <strong>Bitwarden</strong> (telegram.org)</li>
+          <li>Проверить <strong>Ключи доступа (Passkeys)</strong> в Bitwarden и <strong>Почту для входа</strong>, если доступна</li>
+          <li>Сохранить нужное из <strong>Секретных чатов</strong> (на новый iPhone не едут)</li>
+          <li><strong>Не выходить</strong> и не сбрасывать iPhone до конца 24 ч карантина</li>
+        </ul></div>
+      </section>
+
+      <section class="step" data-step-id="tg-2">
+        <div class="step-head"><div class="step-title"><span class="num" title="Отметить шаг выполненным">2</span>MacBook: 2-я сессия Telegram по QR</div><span class="env-tag">MacBook M1</span></div>
+        <div class="tree-box"><ul class="tree">
+          <li>Поставить официальный <strong>Telegram для macOS</strong> (страховочная сессия)</li>
+          <li>На iPhone: <strong>Устройства → Подключить</strong> → считать QR на MacBook (без SMS) → <strong>облачный пароль</strong> из Bitwarden → чаты</li>
+        </ul></div>
+      </section>
+
+      <section class="step" data-step-id="tg-3">
+        <div class="step-head"><div class="step-title"><span class="num" title="Отметить шаг выполненным">3</span>Google Pixel: переезд без SMS</div><span class="env-tag">Google Pixel 6a</span></div>
+        <div class="callout"><strong>Общий VPN до входа!</strong> Без VPN не грузится assetlinks.json и Passkey падает; <strong>НИКОГДА не жмите «Отправить SMS»</strong>!</div>
+        <div class="tree-box"><ul class="tree">
+          <li>Включить общий <strong>VPN</strong> (Bitwarden и Play Services без исключений); выбрать <strong>Bitwarden</strong> для ключей доступа в Android</li>
+          <li>Официальный <strong>Telegram</strong> (Google Play) → вход по <strong>Passkey (Bitwarden)</strong> + <strong>облачный пароль</strong> (резерв: 5-значный код в чат на iPhone)</li>
+          <li>В новом профиле: <strong>Конфиденциальность → Контакты</strong> → выкл. <strong>Синхронизировать контакты</strong></li>
+        </ul></div>
+      </section>
+
+      <section class="step" data-step-id="tg-4">
+        <div class="step-head"><div class="step-title"><span class="num" title="Отметить шаг выполненным">4</span>Карантин 24 ч перед сбросом iPhone</div><span class="env-tag">Pixel + MacBook</span></div>
+        <div class="tree-box"><ul class="tree">
+          <li>Убедиться в стабильной работе Telegram на Pixel и MacBook (через 24 ч Pixel сможет управлять сессиями)</li>
+        </ul></div>
+      </section>
+
+      <section class="step" data-step-id="tg-5">
+        <div class="step-head"><div class="step-title"><span class="num" title="Отметить шаг выполненным">5</span>Новый iPhone 1 ТБ: возврат Telegram</div><span class="env-tag">Новый iPhone 1 ТБ</span></div>
+        <div class="tree-box"><ul class="tree">
+          <li>Сначала включить общий <strong>VPN</strong> и автозаполнение <strong>Bitwarden</strong> (проверка telegram.org)</li>
+          <li>Официальный <strong>Telegram</strong> (App Store) → вход по <strong>Passkey (Bitwarden)</strong> + <strong>облачный пароль</strong> (резерв: 5-значный код на <strong>Pixel / MacBook</strong>); через 24 ч закрыть старую сессию</li>
+          <li><em>Опционально:</em> <strong>Настройки → Номер → Изменить</strong> (SMS только на новую SIM)</li>
+        </ul></div>
+      </section>
+
+    </main>
+
+    <!-- ВКЛАДКА 5: GOOGLE AUTHENTICATOR -->
+    <main id="tab-ga" class="steps tab-panel">
+      <div class="summary-bar">
+        <strong>Этап 5 — Google Authenticator (2FA).</strong> QR через экран MacBook (~15×15 см), импорт на Pixel, OpSec-зачистка и возврат на новый iPhone.
+      </div>
+
+      <div class="note">
+        <strong>Альтернатива шагам ниже — Способ 1 (аккаунт
+        Google):</strong> войдите в свой Google-аккаунт в
+        приложении Google Authenticator (убедитесь, что активен
+        значок облака с галочкой) и <strong>заранее сохраните
+        8-значные резервные коды входа в сам Google</strong>.
+        Для офлайн-переноса (Способ 2 — через QR-коды без
+        облака) выполните Шаги 1–5 ниже.
+      </div>
+
+      <section class="step open" data-step-id="ga-1">
+        <div class="step-head"><div class="step-title"><span class="num" title="Отметить шаг выполненным">1</span>Старый iPhone: экспорт QR 2FA</div><span class="env-tag">Старый iPhone</span></div>
+        <div class="tree-box"><ul class="tree">
+          <li><strong>Google Authenticator</strong> → <strong>≡ → Перенос → Экспорт</strong> → сделать скриншоты всех QR</li>
+          <li>Переслать на MacBook по <strong>AirDrop</strong>; на iPhone выбрать <strong>оставить аккаунты</strong></li>
+        </ul></div>
+      </section>
+
+      <section class="step" data-step-id="ga-2">
+        <div class="step-head"><div class="step-title"><span class="num" title="Отметить шаг выполненным">2</span>MacBook: увеличение QR до ~15×15 см</div><span class="env-tag">MacBook M1</span></div>
+        <div class="tree-box"><ul class="tree">
+          <li>Открыть QR-скриншоты в «Просмотре» и увеличить до <strong>~15×15 см</strong> (решает плотный QR на Android)</li>
+        </ul></div>
+      </section>
+
+      <section class="step" data-step-id="ga-3">
+        <div class="step-head"><div class="step-title"><span class="num" title="Отметить шаг выполненным">3</span>Google Pixel: импорт и сверка кодов</div><span class="env-tag">Google Pixel 6a</span></div>
+        <div class="tree-box"><ul class="tree">
+          <li><strong>≡ → Перенос → Импорт → Сканировать QR</strong> <em>(строго НЕ кнопку +!)</em></li>
+          <li>Навести с 15–25 см на экран MacBook → сверить 6-значные коды со старым iPhone <em>(существующие записи на втором телефоне не затрутся — при совпадении просто добавятся дубликаты)</em></li>
+        </ul></div>
+      </section>
+
+      <section class="step" data-step-id="ga-4">
+        <div class="step-head"><div class="step-title"><span class="num" title="Отметить шаг выполненным">4</span>OpSec: удаление QR-скриншотов</div><span class="env-tag">iPhone + MacBook</span></div>
+        <div class="callout"><strong>OpSec:</strong> в QR лежат открытые ключи 2FA — удалить сразу после сверки кодов!</div>
+        <div class="tree-box"><ul class="tree">
+          <li>Старый iPhone: удалить QR + <strong>Недавно удалённые</strong></li>
+          <li>MacBook: удалить QR + <strong>Очистить Корзину</strong></li>
+        </ul></div>
+      </section>
+
+      <section class="step" data-step-id="ga-5">
+        <div class="step-head"><div class="step-title"><span class="num" title="Отметить шаг выполненным">5</span>Новый iPhone 1 ТБ: обратный перенос</div><span class="env-tag">Новый iPhone 1 ТБ</span></div>
+        <div class="tree-box"><ul class="tree">
+          <li>На Pixel: <strong>≡ → Перенос → Экспорт</strong> → считать новым iPhone (плотный QR — через MacBook + удалить скрин)</li>
+          <li>Сверить 6-значные коды на новом iPhone и Pixel</li>
+        </ul></div>
+      </section>
+    </main>
+
+    <div class="footer-hint">Подсказка: клик по цифре шага отмечает его выполненным (прогресс сохраняется в браузере).</div>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+
+    const icons = {
+      sun: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>',
+      copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>',
+      check: '<polyline points="20 6 9 17 4 12"></polyline>'
+    };
+
+    function applyTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      localStorage.setItem('iphone_tradein_v3_theme', theme);
+      const nextLabel = theme === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+      themeIcon.innerHTML = theme === 'dark' ? icons.sun : icons.moon;
+      toggleBtn.title = nextLabel;
+      toggleBtn.setAttribute('aria-label', nextLabel);
+    }
+
+    applyTheme(localStorage.getItem('iphone_tradein_v3_theme') || 'light');
+
+    toggleBtn.addEventListener('click', () => {
+      applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+    }
+
+    document.querySelectorAll('.code-card').forEach(card => {
+      const head = card.querySelector('.code-head');
+      const btn = card.querySelector('.copy-btn');
+      const pre = card.querySelector('pre');
+      if (!head || !btn || !pre) return;
+
+      btn.innerHTML = `<svg viewBox="0 0 24 24">${icons.copy}</svg>`;
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        await copyText(pre.textContent);
+        btn.classList.add('copied');
+        btn.innerHTML = `<svg viewBox="0 0 24 24">${icons.check}</svg>`;
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = `<svg viewBox="0 0 24 24">${icons.copy}</svg>`;
+        }, 1600);
+      });
+
+      const act = document.createElement('div');
+      act.className = 'code-actions';
+      const tgl = document.createElement('button');
+      tgl.type = 'button';
+      tgl.className = 'code-toggle';
+      tgl.setAttribute('aria-expanded', 'false');
+      tgl.title = 'Развернуть код';
+      tgl.setAttribute('aria-label', tgl.title);
+      const cnt = document.createElement('span');
+      tgl.appendChild(cnt);
+      tgl.insertAdjacentHTML(
+        'beforeend',
+        '<svg class="code-chev" viewBox="0 0 24 24" aria-hidden="true">' +
+        '<polyline points="6 9 12 15 18 9"></polyline></svg>'
+      );
+      act.appendChild(btn);
+      act.appendChild(tgl);
+      head.appendChild(act);
+
+      const syncCnt = () => {
+        const tx = pre.textContent.replace(/\n+$/, '');
+        const n = tx ? tx.split('\n').length : 0;
+        cnt.textContent = `${n} стр.`;
+      };
+      syncCnt();
+      if (pre.id) {
+        new MutationObserver(syncCnt).observe(pre, {
+          childList: true, characterData: true, subtree: true
+        });
+      }
+
+      head.addEventListener('click', () => {
+        const op = card.classList.toggle('open');
+        tgl.setAttribute('aria-expanded', String(op));
+        tgl.title = op ? 'Свернуть код' : 'Развернуть код';
+        tgl.setAttribute('aria-label', tgl.title);
+      });
+    });
+
+    document.querySelectorAll('.cmd-chip').forEach(chip => {
+      const cmd = chip.textContent.trim();
+      chip.dataset.rawCmd = cmd;
+      chip.innerHTML = `<span>${cmd}</span><svg viewBox="0 0 24 24">${icons.copy}</svg>`;
+      chip.addEventListener('click', async () => {
+        const currentCmd = chip.querySelector('span').textContent.trim();
+        await copyText(currentCmd);
+        chip.classList.add('copied');
+        chip.querySelector('svg').innerHTML = icons.check;
+        setTimeout(() => {
+          chip.classList.remove('copied');
+          chip.querySelector('svg').innerHTML = icons.copy;
+        }, 1600);
+      });
+    });
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    function activateTab(tabId) {
+      tabBtns.forEach(b => {
+        const active = b.dataset.tab === tabId;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      tabPanels.forEach(p => p.classList.toggle('active', p.id === tabId));
+      localStorage.setItem('iphone_tradein_v3_tab', tabId);
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+    });
+
+    const goTabMigrate = document.getElementById('goTabMigrate');
+    if (goTabMigrate) {
+      goTabMigrate.addEventListener('click', () => {
+        activateTab('tab-migrate');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    const savedTab = localStorage.getItem('iphone_tradein_v3_tab');
+    if (savedTab && document.getElementById(savedTab)) {
+      activateTab(savedTab);
+    }
+
+    // Checklist state persistence
+    const doneKey = 'iphone_tradein_v3_done';
+    let doneMap = {};
+    try {
+      doneMap = JSON.parse(localStorage.getItem(doneKey) || '{}');
+    } catch {
+      doneMap = {};
+    }
+
+    function renderStepNum(step, isDone) {
+      const numEl = step.querySelector('.num');
+      if (!numEl.dataset.origNum) numEl.dataset.origNum = numEl.textContent.trim();
+      step.classList.toggle('done', isDone);
+      numEl.innerHTML = isDone
+        ? `<svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5">${icons.check}</svg>`
+        : numEl.dataset.origNum;
+    }
+
+    const mobileQuery = window.matchMedia('(max-width: 520px)');
+    document.querySelectorAll('.step').forEach(step => {
+      const head = step.querySelector('.step-head');
+      const numEl = step.querySelector('.num');
+      const stepId = step.dataset.stepId;
+
+      if (stepId && doneMap[stepId]) {
+        renderStepNum(step, true);
+      }
+
+      numEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!stepId) return;
+        const next = !step.classList.contains('done');
+        renderStepNum(step, next);
+        if (next) doneMap[stepId] = true;
+        else delete doneMap[stepId];
+        localStorage.setItem(doneKey, JSON.stringify(doneMap));
+      });
+
+      head.insertAdjacentHTML('beforeend', '<svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>');
+      head.addEventListener('click', () => {
+        if (!mobileQuery.matches) return;
+        const wasOpen = step.classList.contains('open');
+        step.closest('.tab-panel').querySelectorAll('.step.open').forEach(s => s.classList.remove('open'));
+        if (!wasOpen) step.classList.add('open');
+      });
+    });
+
+    // Topology & workspace placeholders engine
+    const cfgKey = 'iphone_tradein_v3_cfg';
+    const cfgDef = {
+      mode: 'ssd', root: 'iPhone_Backup',
+      dir_raw: 'Inbox_Raw', dir_fcp: 'FCP_Media',
+      dir_backup: 'MobileSync_Backup',
+      dir_ipa: 'Bank_IPA', dir_tools: '_tools'
+    };
+    const $ = id => document.getElementById(id);
+    const cfgEls = {
+      mode: $('cfgMode'), root: $('cfgRoot'),
+      rootLbl: $('cfgRootLbl'), badge: $('cfgBadge'),
+      sumPath: $('cfgSumPath'), tree: $('cfgTree'),
+      warn: $('cfgWarn'), deployPre: $('cfgDeployPre'),
+      deployLbl: $('cfgDeployLbl'), reset: $('cfgReset'),
+      dir_raw: $('cfgDirRaw'), dir_fcp: $('cfgDirFcp'),
+      dir_backup: $('cfgDirBkp'), dir_ipa: $('cfgDirIpa'),
+      dir_tools: $('cfgDirTools')
+    };
+    const cleanSeg = (r, fb) =>
+      String(r || '').trim().replace(/[^a-zA-Z0-9._-]/g, '') || fb;
+    const cleanRel = (r, fb) =>
+      String(r || '').trim().replace(/[^a-zA-Z0-9._\/-]/g, '')
+        .replace(/\/+/g, '/').replace(/^\/+|\/+$/g, '') || fb;
+    function buildBase(mode, rootRaw) {
+      if (mode === 'mac') {
+        const r = cleanRel(rootRaw, cfgDef.root);
+        return { root: r, base: `$HOME/${r}`, badge: 'MacBook' };
+      }
+      if (mode === 'custom') {
+        const r = cleanRel(rootRaw, 'Users/Shared/iPhone_Backup');
+        return { root: r, base: `/${r}`, badge: 'Свой путь' };
+      }
+      const r = cleanSeg(rootRaw, cfgDef.root);
+      return { root: r, base: `/Volumes/${r}`, badge: 'SSD' };
+    }
+    function buildDeployCmd(c, base) {
+      const guard = c.mode === 'ssd'
+        ? '    [ -d "$BASE" ] || { echo "NO_DISK: $BASE"; exit 1; }'
+        : '    mkdir -p "$BASE" || exit 1';
+      return [
+        '( set -uo pipefail',
+        `  BASE="${base}"`,
+        '  TMP="$(mktemp)"',
+        '  {',
+        guard,
+        '    mkdir -p \\',
+        `      "$BASE/${c.dir_raw}" \\`,
+        `      "$BASE/${c.dir_fcp}/Video" \\`,
+        `      "$BASE/${c.dir_fcp}/Photo" \\`,
+        `      "$BASE/${c.dir_backup}" \\`,
+        `      "$BASE/${c.dir_ipa}" \\`,
+        `      "$BASE/${c.dir_tools}" || exit 1`,
+        '    echo "=== FREE SPACE ==="',
+        '    df -h "$BASE"',
+        '    echo "=== TOPOLOGY ==="',
+        '    ls -ld \\',
+        `      "$BASE/${c.dir_raw}" "$BASE/${c.dir_fcp}" \\`,
+        `      "$BASE/${c.dir_backup}" "$BASE/${c.dir_ipa}" \\`,
+        `      "$BASE/${c.dir_tools}"`,
+        '  } 2>&1 | tee "$TMP"',
+        '  RC=${pipestatus[1]}',
+        "  perl -pe 's/\\e\\[[0-9;]*[a-zA-Z]//g' \"$TMP\" | pbcopy",
+        '  rm -f "$TMP"',
+        '  [ "$RC" -eq 0 ] && echo "OK COPY" || echo "ERR COPY ($RC)"',
+        ')'
+      ].join('\n');
+    }
+    function renderCfg(c, sync = false) {
+      const m = ['ssd', 'mac', 'custom'].includes(c.mode)
+        ? c.mode : 'ssd';
+      const info = buildBase(m, c.root);
+      const n = {
+        mode: m, root: info.root,
+        dir_raw: cleanSeg(c.dir_raw, cfgDef.dir_raw),
+        dir_fcp: cleanSeg(c.dir_fcp, cfgDef.dir_fcp),
+        dir_backup: cleanSeg(c.dir_backup, cfgDef.dir_backup),
+        dir_ipa: cleanSeg(c.dir_ipa, cfgDef.dir_ipa),
+        dir_tools: cleanSeg(c.dir_tools, cfgDef.dir_tools)
+      };
+      if (sync) {
+        cfgEls.mode.value = n.mode; cfgEls.root.value = n.root;
+        cfgEls.dir_raw.value = n.dir_raw;
+        cfgEls.dir_fcp.value = n.dir_fcp;
+        cfgEls.dir_backup.value = n.dir_backup;
+        cfgEls.dir_ipa.value = n.dir_ipa;
+        cfgEls.dir_tools.value = n.dir_tools;
+      }
+      const lm = {
+        ssd: 'Имя тома (/Volumes/…)',
+        mac: 'Папка в $HOME/…',
+        custom: 'Абсолютный путь (/…)'
+      };
+      cfgEls.rootLbl.textContent = lm[n.mode];
+      cfgEls.badge.textContent = info.badge;
+      cfgEls.sumPath.textContent = info.base;
+      cfgEls.warn.classList.toggle('show', n.mode !== 'ssd');
+      cfgEls.deployLbl.textContent =
+        `[ MACOS · ZSH · РАЗВЕРНУТЬ ТОПОЛОГИЮ (${info.badge}) ]`;
+      cfgEls.tree.textContent = [
+        `${info.base}/  [${info.badge}]`,
+        `├── ${n.dir_raw}/            ← сырые медиа`,
+        `├── ${n.dir_fcp}/            ← монтаж Final Cut`,
+        '│   ├── Video/ГГГГ-ММ/',
+        '│   └── Photo/ГГГГ-ММ/',
+        `├── ${n.dir_backup}/  ← бэкап Finder`,
+        `├── ${n.dir_ipa}/             ← приложения (.ipa)`,
+        `└── ${n.dir_tools}/               ← скрипты`
+      ].join('\n');
+      cfgEls.deployPre.textContent = buildDeployCmd(n, info.base);
+      const vals = {
+        base: info.base, root: n.root,
+        dir_raw: n.dir_raw, dir_fcp: n.dir_fcp,
+        dir_backup: n.dir_backup, dir_ipa: n.dir_ipa,
+        dir_tools: n.dir_tools
+      };
+      document.querySelectorAll('[data-cfg]').forEach(el => {
+        if (el.dataset.cfg in vals) el.textContent = vals[el.dataset.cfg];
+      });
+      document.title = `iOS Kit — ${info.base}`;
+      localStorage.setItem(cfgKey, JSON.stringify(n));
+    }
+    const readForm = () => ({
+      mode: cfgEls.mode.value, root: cfgEls.root.value,
+      dir_raw: cfgEls.dir_raw.value, dir_fcp: cfgEls.dir_fcp.value,
+      dir_backup: cfgEls.dir_backup.value,
+      dir_ipa: cfgEls.dir_ipa.value, dir_tools: cfgEls.dir_tools.value
+    });
+    let init = { ...cfgDef };
+    try {
+      const sv = JSON.parse(localStorage.getItem(cfgKey) || 'null');
+      if (sv && typeof sv === 'object') init = { ...cfgDef, ...sv };
+      else {
+        const ov = localStorage.getItem('iphone_tradein_v3_vol');
+        if (ov) init.root = ov;
+      }
+    } catch {}
+    cfgEls.mode.addEventListener('change', () => renderCfg(readForm()));
+    [cfgEls.root, cfgEls.dir_raw, cfgEls.dir_fcp,
+     cfgEls.dir_backup, cfgEls.dir_ipa, cfgEls.dir_tools]
+      .forEach(x => x.addEventListener('input', () => renderCfg(readForm())));
+    cfgEls.reset.addEventListener('click', () => renderCfg(cfgDef, true));
+    renderCfg(init, true);
+  </script>
+</body>
+</html>

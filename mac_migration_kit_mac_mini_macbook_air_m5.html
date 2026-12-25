@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mac Migration Kit — Mac mini → MacBook Air M5</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-code: #f2f2f5;
+      --text: #1d1d1f;
+      --text-muted: #6e6e73;
+      --border: #d2d2d7;
+      --border-code: #dcdce2;
+      --accent: #0071e3;
+      --badge-bg: #e8f2fc;
+      --badge-text: #0066cc;
+      --ok: #1f883d;
+      --ok-bg: #eaf6ee;
+      --warn-bg: #fff8e6;
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400e;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      --header-bg: rgba(245, 245, 247, 0.88);
+    }
+
+    [data-theme="dark"] {
+      --bg: #383d46;
+      --surface: #2b303b;
+      --surface-code: #232832;
+      --text: #f1f5f9;
+      --text-muted: #b8c0cc;
+      --border: #4b5262;
+      --border-code: #3d4454;
+      --accent: #60a5fa;
+      --badge-bg: #1e3148;
+      --badge-text: #7cc4fa;
+      --ok: #3fb950;
+      --ok-bg: #193226;
+      --warn-bg: #3b3120;
+      --warn-border: rgba(245, 158, 11, 0.5);
+      --warn-text: #fcd34d;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      --header-bg: rgba(56, 61, 70, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 0 16px 32px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 -6px 14px;
+      padding: 14px 6px 12px;
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .title-group svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.9;
+      flex-shrink: 0;
+    }
+
+    .title-group h1 {
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .theme-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .summary-bar {
+      background: var(--surface);
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      border-radius: 12px;
+      padding: 12px 15px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .summary-bar strong {
+      color: var(--text);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 14px;
+      margin-top: 8px;
+    }
+
+    .summary-item {
+      background: var(--surface-code);
+      border: 1px solid var(--border-code);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+
+    .summary-item .tag-title {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--badge-text);
+      margin-bottom: 3px;
+    }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.18s ease, border-color 0.18s ease;
+    }
+
+    .step.done {
+      border-color: rgba(31, 136, 61, 0.55);
+    }
+
+    .step.done .step-title {
+      color: var(--text-muted);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .num:hover {
+      border-color: var(--accent);
+    }
+
+    .step.done .num {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .env-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .note {
+      font-size: 12.8px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+
+    .note strong {
+      color: var(--text);
+    }
+
+    .callout {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .callout strong {
+      color: inherit;
+    }
+
+    .code-card {
+      margin-top: 8px;
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      background: var(--surface-code);
+      border-bottom: 1px solid rgba(37, 99, 235, 0.3);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .code-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .code-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .code-toggle:hover {
+      background: rgba(59, 130, 246, 0.12);
+      color: var(--text);
+    }
+
+    .code-chev {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      transition: transform 0.16s ease;
+    }
+
+    .code-card.open .code-chev {
+      transform: rotate(180deg);
+    }
+
+    .code-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .code-body {
+      padding: 10px 12px;
+      background: var(--surface);
+      overflow-x: auto;
+      overflow-y: visible;
+    }
+
+    .code-body pre {
+      line-height: 18px;
+    }
+
+    .code-card:not(.open) .code-body {
+      overflow: hidden;
+    }
+
+    .code-card:not(.open) .code-body pre {
+      max-height: 36px;
+      overflow: hidden;
+    }
+
+    pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--text);
+      white-space: pre;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--accent);
+      border: none;
+      border-radius: 6px;
+      padding: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .copy-btn.copied {
+      color: var(--ok);
+    }
+
+    .copy-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+    }
+
+    .tree-box {
+      background: var(--surface-code);
+      border: 1px solid rgba(37, 99, 235, 0.42);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--text-muted);
+    }
+
+    .tree-box strong {
+      display: inline;
+      color: var(--text);
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      border-radius: 5px;
+      padding: 1px 6px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .tree-box code,
+    .note code,
+    .callout code,
+    .summary-bar code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .tree {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .tree ul {
+      list-style: none;
+      margin: 2px 0 2px 8px;
+      padding-left: 16px;
+      border-left: 1px solid rgba(37, 99, 235, 0.75);
+    }
+
+    .tree li {
+      position: relative;
+      padding: 3px 0;
+    }
+
+    .tree ul > li::before {
+      content: "";
+      position: absolute;
+      left: -16px;
+      top: 14px;
+      width: 12px;
+      height: 1px;
+      background: rgba(37, 99, 235, 0.75);
+    }
+
+    .tree ul > li:last-child::after {
+      content: "";
+      position: absolute;
+      left: -17px;
+      top: 15px;
+      bottom: 0;
+      width: 2px;
+      background: var(--surface-code);
+    }
+
+    .expected {
+      margin-top: 0;
+      border: none;
+      border-top: 1px solid rgba(37, 99, 235, 0.3);
+      border-radius: 0;
+      background: var(--surface-code);
+      font-size: 12.5px;
+    }
+
+    .expected summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .expected summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .expected summary svg {
+      width: 14px;
+      height: 14px;
+      stroke: rgba(59, 130, 246, 0.8);
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .expected[open] summary svg {
+      transform: rotate(90deg);
+    }
+
+    .expected-body {
+      padding: 0 12px 9px 30px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .expected-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .expected-body strong {
+      color: var(--text);
+    }
+
+    .cmd-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      border-radius: 5px;
+      padding: 1px 6px;
+      margin: 1px 1px;
+      cursor: pointer;
+      vertical-align: baseline;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .cmd-chip:hover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.06);
+    }
+
+    .cmd-chip svg {
+      width: 12px;
+      height: 12px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+    }
+
+    .cmd-chip.copied {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .cmd-chip.copied svg {
+      stroke: var(--ok);
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 3px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .tab-ico {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      border-color: rgba(37, 99, 235, 0.45);
+      box-shadow: var(--shadow);
+    }
+
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .cfg-acc {
+      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .cfg-sum {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+      padding: 9px 12px;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+      font-size: 12.5px;
+    }
+
+    .cfg-sum::-webkit-details-marker {
+      display: none;
+    }
+
+    .cfg-sum-l {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .cfg-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      flex-shrink: 0;
+    }
+
+    .cfg-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cfg-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .cfg-sum-r {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--accent);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .cfg-chev {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      transition: transform 0.16s ease;
+    }
+
+    .cfg-acc[open] .cfg-chev {
+      transform: rotate(180deg);
+    }
+
+    .cfg-body {
+      border-top: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cfg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .cfg-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cfg-row,
+    .cfg-dirs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .cfg-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .cfg-field label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .cfg-input,
+    .cfg-select {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-code);
+      background: var(--surface-code);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .cfg-select {
+      font-family: inherit;
+    }
+
+    .cfg-input:focus,
+    .cfg-select:focus {
+      border-color: var(--accent);
+    }
+
+    .cfg-reset {
+      align-self: flex-start;
+      height: 27px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .cfg-reset:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .cfg-tree-box {
+      background: var(--surface-code);
+      border: 1px solid var(--border-code);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .cfg-tree-hd {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .cfg-tree {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text);
+      white-space: pre;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .footer-hint {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .next-tab-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+
+    .next-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .next-tab-btn:hover {
+      opacity: 0.92;
+    }
+
+    .next-tab-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+    }
+
+    [data-theme="dark"] .step,
+    [data-theme="dark"] .summary-bar,
+    [data-theme="dark"] .code-card,
+    [data-theme="dark"] .tree-box,
+    [data-theme="dark"] .num,
+    [data-theme="dark"] .tab-btn.active,
+    [data-theme="dark"] .cfg-acc {
+      border-color: rgba(96, 165, 250, 0.48);
+    }
+
+    [data-theme="dark"] .step.done {
+      border-color: rgba(63, 185, 80, 0.58);
+    }
+
+    [data-theme="dark"] .code-head {
+      background: #313744;
+      border-bottom-color: rgba(96, 165, 250, 0.34);
+    }
+
+    [data-theme="dark"] .code-body {
+      background: #1b1f27;
+    }
+
+    [data-theme="dark"] .expected {
+      background: #313744;
+      border-top-color: rgba(96, 165, 250, 0.34);
+    }
+
+    [data-theme="dark"] .tree-box strong,
+    [data-theme="dark"] .cmd-chip {
+      background: #3a4252;
+      border-color: rgba(96, 165, 250, 0.5);
+    }
+
+    [data-theme="dark"] .tree ul {
+      border-left-color: rgba(96, 165, 250, 0.78);
+    }
+
+    [data-theme="dark"] .tree ul > li::before {
+      background: rgba(96, 165, 250, 0.78);
+    }
+
+    @media (max-width: 720px) {
+      .cfg-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .title-group {
+        order: 1;
+      }
+
+      .title-group h1 {
+        font-size: 15.5px;
+      }
+
+      .header-actions {
+        order: 2;
+      }
+
+      .cfg-meta,
+      .cfg-sum-r span {
+        display: none;
+      }
+
+      .tabs {
+        order: 3;
+        width: 100%;
+      }
+
+      .tab-btn {
+        flex: 1;
+        padding: 5px 4px;
+        font-size: 11px;
+        gap: 3px;
+      }
+
+      .tree ul {
+        margin-left: 4px;
+        padding-left: 11px;
+      }
+
+      .tree ul > li::before {
+        left: -11px;
+        width: 8px;
+      }
+
+      .tree ul > li:last-child::after {
+        left: -12px;
+      }
+
+      .expected-body {
+        padding: 0 10px 8px 12px;
+      }
+
+      .step-head {
+        margin-bottom: 0;
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .step-title {
+        flex: 1;
+      }
+
+      .step.open .step-head {
+        margin-bottom: 10px;
+      }
+
+      .step > :not(.step-head) {
+        display: none;
+      }
+
+      .step.open > :not(.step-head) {
+        display: block;
+      }
+
+      .step-chevron {
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        stroke: var(--accent);
+        fill: none;
+        stroke-width: 2;
+        flex-shrink: 0;
+        transition: transform 0.18s ease;
+      }
+
+      .step.open .step-chevron {
+        transform: rotate(90deg);
+      }
+    }
+
+    @media (min-width: 521px) {
+      .step-chevron {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group" title="Перенос с Mac mini на MacBook Air 13 M5">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+          <path d="M2 18h20"></path>
+        </svg>
+        <h1>Mac Migration Kit</h1>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" type="button"
+          data-tab="tab-prep" role="tab" aria-selected="true"
+          title="1. Подготовка Mac mini: аудит 512 ГБ и резерв">
+          <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg><span>1. Подготовка</span>
+        </button>
+        <button class="tab-btn" type="button"
+          data-tab="tab-migrate" role="tab" aria-selected="false"
+          title="2. Перенос через Ассистент миграции">
+          <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 10l5-5 5 5"></path>
+            <path d="M12 5v14"></path>
+          </svg><span>2. Перенос</span>
+        </button>
+        <button class="tab-btn" type="button"
+          data-tab="tab-post" role="tab" aria-selected="false"
+          title="3. Проверка на MacBook Air M5 после входа">
+          <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg><span>3. После входа</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-btn" id="themeToggle" type="button"
+          title="Тёмная тема" aria-label="Тёмная тема">
+          <svg id="themeIcon" viewBox="0 0 24 24"></svg>
+        </button>
+      </div>
+    </header>
+
+    <details class="cfg-acc" id="cfgAcc">
+      <summary class="cfg-sum">
+        <span class="cfg-sum-l">
+          <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+            <path d="M2 18h20"></path>
+          </svg>
+          <span class="cfg-badge" id="cfgBadge">Wi-Fi 7</span>
+          <span class="cfg-path" id="cfgSumPath">/Users/admin → MacBook-Air-M5</span>
+          <span class="cfg-meta" id="cfgSumMeta">· 32 ГБ / 512 ГБ</span>
+        </span>
+        <span class="cfg-sum-r">
+          <span>Параметры узла и пути</span>
+          <svg class="cfg-chev" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </span>
+      </summary>
+
+      <div class="cfg-body">
+        <div class="cfg-grid">
+          <div class="cfg-form">
+            <div class="cfg-row">
+              <div class="cfg-field">
+                <label for="cfgLink">Канал переноса</label>
+                <select class="cfg-select" id="cfgLink">
+                  <option value="wifi">Wi-Fi (через роутер)</option>
+                  <option value="tb">Кабель Thunderbolt / USB4</option>
+                </select>
+              </div>
+              <div class="cfg-field">
+                <label for="cfgUser">Учётная запись macOS</label>
+                <input class="cfg-input" id="cfgUser" type="text"
+                  maxlength="32" autocomplete="off" spellcheck="false"
+                  value="admin">
+              </div>
+            </div>
+            <div class="cfg-dirs">
+              <div class="cfg-field">
+                <label for="cfgHost">Новое имя MacBook</label>
+                <input class="cfg-input" id="cfgHost" type="text"
+                  maxlength="32" spellcheck="false" value="MacBook-Air-M5">
+              </div>
+              <div class="cfg-field">
+                <label for="cfgBrew">Префикс Homebrew</label>
+                <input class="cfg-input" id="cfgBrew" type="text"
+                  maxlength="48" spellcheck="false" value="/opt/homebrew">
+              </div>
+              <div class="cfg-field">
+                <label for="cfgSnap">Папка снимка конфигов</label>
+                <input class="cfg-input" id="cfgSnap" type="text"
+                  maxlength="48" spellcheck="false" value="Migration_Snap">
+              </div>
+              <div class="cfg-field">
+                <label for="cfgLimit">Лимит объёма (ГБ)</label>
+                <input class="cfg-input" id="cfgLimit" type="text"
+                  maxlength="8" spellcheck="false" value="440">
+              </div>
+            </div>
+            <button class="cfg-reset" id="cfgReset" type="button">
+              Сбросить по умолчанию
+            </button>
+          </div>
+
+          <div class="cfg-tree-box">
+            <div class="cfg-tree-hd">Карта переноса (Apple Silicon)</div>
+            <pre class="cfg-tree" id="cfgTree"></pre>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ВКЛАДКА 1: ПОДГОТОВКА MAC MINI -->
+    <main id="tab-prep" class="steps tab-panel active">
+      <div class="summary-bar">
+        <strong>Этап 1 — Проверка Mac mini перед запуском «Ассистента миграции».</strong>
+        Mac mini работает строго в режиме чтения: программа копирует систему и оставляет исходный Mac нетронутым. Главное — убедиться, что данные помещаются в SSD <strong>512 ГБ</strong> нового MacBook Air M5 с запасом 50–60 ГБ.
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="tag-title">Источник (Mac mini)</span>
+            Учётная запись <code>/Users/<span data-cfg="user">admin</span></code>, <code><span data-cfg="brew">/opt/homebrew</span></code>, <code>~/.ssh</code>, связка ключей и приложения переезжают 1 в 1.
+          </div>
+          <div class="summary-item">
+            <span class="tag-title">Получатель (MacBook Air 13" M5)</span>
+            Новый из коробки (<strong>32 ГБ ОЗУ / 512 ГБ SSD</strong>, A3449, Wi-Fi 7, 2× Thunderbolt 4). Новую учётку заранее создавать не нужно.
+          </div>
+        </div>
+      </div>
+
+      <section class="step open" data-step-id="p-1">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">1</span>Read-Only аудит объёма диска и среды на Mac mini</div>
+          <span class="env-tag">Mac mini · Read-Only</span>
+        </div>
+        <div class="note">Команда ничего не меняет на Mac mini: показывает общий занятый объём (сравниваем с порогом <code data-cfg="limit">440</code> ГБ), вес тяжёлых папок в <code>/Users/<span data-cfg="user">admin</span></code> и состояние <code>Homebrew</code> / <code>~/.ssh</code>.</div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH · READ-ONLY АУДИТ MAC MINI ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  UHOME="/Users/<span data-cfg="user">admin</span>"
+  BREW="<span data-cfg="brew">/opt/homebrew</span>"
+  TMP="$(mktemp)"
+  {
+    echo "=== DISK USAGE (TARGET SSD: 512 GB) ==="
+    df -h / "$UHOME"
+    echo "=== HEAVY DIRS IN $UHOME ==="
+    du -sh "$UHOME/Downloads" "$UHOME/Desktop" \
+      "$UHOME/Documents" "$UHOME/Library" 2&gt;/dev/null || true
+    echo "=== HOMEBREW &amp; SSH ==="
+    du -sh "$BREW" "$UHOME/.ssh" 2&gt;/dev/null || true
+    ls -ld "$UHOME/.ssh" "$UHOME/.ssh"/id_* 2&gt;/dev/null || true
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и Pass/Fail-критерии</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> занятый объём на системном разделе <code>/</code> не превышает <strong><span data-cfg="limit">440</span> ГБ</strong> (остаётся свободный буфер на 512 ГБ SSD под swap и кэши macOS). Если <code>Downloads</code> занимает слишком много места — при миграции снимете с неё галочку.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="step" data-step-id="p-2">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">2</span>Фиксация прав ~/.ssh и страховочный снимок Brewfile на Mac mini</div>
+          <span class="env-tag">Mac mini · Zsh</span>
+        </div>
+        <div class="note">Выравниваем строгие права на приватные SSH-ключи ещё до копирования и сохраняем список пакетов Homebrew в <code>~/<span data-cfg="snap">Migration_Snap</span></code> (она переедет на MacBook вместе с домашней папкой).</div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH · ПРАВА SSH + BREWFILE SNAPSHOT ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  SNAP="$HOME/<span data-cfg="snap">Migration_Snap</span>"
+  TMP="$(mktemp)"
+  {
+    mkdir -p "$SNAP"
+    if [ -d "$HOME/.ssh" ]; then
+      chmod 700 "$HOME/.ssh"
+      chmod 600 "$HOME/.ssh"/id_* 2&gt;/dev/null || true
+      chmod 644 "$HOME/.ssh"/*.pub "$HOME/.ssh/config" \
+        "$HOME/.ssh/known_hosts" 2&gt;/dev/null || true
+    fi
+    if command -v brew &gt;/dev/null 2&gt;&amp;1; then
+      brew bundle dump --force --file="$SNAP/Brewfile"
+      wc -l "$SNAP/Brewfile"
+    fi
+    ls -la "$HOME/Library/LaunchAgents" &gt; "$SNAP/launch_agents.txt" 2&gt;/dev/null || true
+    ls -lh "$SNAP"
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> в папке <code>~/<span data-cfg="snap">Migration_Snap</span></code> созданы файлы <code>Brewfile</code> и <code>launch_agents.txt</code>, права на <code>~/.ssh</code> — <code>drwx------</code> (700), маркер <code>OK COPY</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="step" data-step-id="p-3">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">3</span>Подготовка физической связи и закрытие программ на Mac mini</div>
+          <span class="env-tag">Mac mini + Новый MacBook</span>
+        </div>
+        <div class="callout">
+          <strong>Важно про комплектный кабель:</strong> белый кабель <strong>USB-C — MagSafe 3</strong> из коробки MacBook Air предназначен <strong>только для зарядки</strong> — подключите его в родной блок питания в розетку! Тонкие зарядные кабели USB-C — USB-C (USB 2.0, ~35 МБ/с) тоже не используйте: по Wi-Fi 7 перенос пройдёт в 2–3 раза быстрее.
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Вариант А — По кабелю Thunderbolt / USB4 (5–10 минут на 300 ГБ):</strong>
+              <ul>
+                <li>Взять толстый кабель <strong>USB-C — USB-C</strong> со значком молнии ⚡ или от внешнего быстрого SSD</li>
+                <li>Соединить порт <strong>Thunderbolt</strong> на задней стенке Mac mini с портом <strong>Thunderbolt 4</strong> слева на MacBook Air M5</li>
+              </ul>
+            </li>
+            <li><strong>Вариант Б — По Wi-Fi (30–60 минут на 300 ГБ, без покупки кабеля):</strong>
+              <ul>
+                <li>Поставить новый MacBook Air M5 на стол рядом с роутером и подключить питание <strong>MagSafe 3</strong></li>
+                <li>Убедиться, что оба Mac подключаются к одной домашней сети Wi-Fi (диапазон 5 или 6 ГГц)</li>
+              </ul>
+            </li>
+            <li><strong>Перед запуском на Mac mini:</strong> закрыть браузеры, Docker/БД и фоновые загрузки, чтобы файлы не менялись во время копирования.</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="next-tab-wrap">
+        <button class="next-tab-btn" id="goTabMigrate" type="button">
+          <span>Перейти ко 2-й вкладке: Запуск Ассистента миграции</span>
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- ВКЛАДКА 2: ПЕРЕНОС ДАННЫХ -->
+    <main id="tab-migrate" class="steps tab-panel">
+      <div class="summary-bar">
+        <strong>Этап 2 — Копирование системы с Mac mini на новый MacBook Air 13" M5.</strong>
+        Так как MacBook новый «из коробки», мастер первоначальной настройки (Setup Assistant) сам перехватит перенос и скопирует вашу учётную запись <code><span data-cfg="user">admin</span></code> целиком вместе с паролем, рабочим столом, приложениями и <code><span data-cfg="brew">/opt/homebrew</span></code>.
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="tag-title">Сохранность Mac mini</span>
+            <strong>0% риска потери данных:</strong> Mac mini остаётся полностью рабочим с тем же профилем и файлами.
+          </div>
+          <div class="summary-item">
+            <span class="tag-title">Активный канал (<span data-cfg="link_badge">Wi-Fi 7</span>)</span>
+            <span data-cfg="link_desc">Оба Mac в одной сети Wi-Fi; MacBook подключён к розетке по MagSafe 3 (~30–60 мин).</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="step open" data-step-id="m-1">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">1</span>Перевод Mac mini в режим источника передачи</div>
+          <span class="env-tag">Mac mini · Источник</span>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Finder → Программы → Утилиты → Ассистент миграции</strong> (Migration Assistant)
+              <ul>
+                <li>Нажать <strong>Продолжить</strong> <em>(система предупредит о закрытии открытых программ)</em></li>
+                <li>Ввести <strong>пароль администратора</strong> Mac mini и нажать <strong>ОК</strong></li>
+                <li>На экране выбора режима отметить <strong>На другой компьютер Mac</strong> → нажать <strong>Продолжить</strong></li>
+                <li><strong>Проверка:</strong> Mac mini перешёл в режим ожидания и готов отобразиться на новом ноутбуке</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="step" data-step-id="m-2">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">2</span>Первое включение нового MacBook Air M5 и стыковка</div>
+          <span class="env-tag">MacBook Air M5 · Получатель</span>
+        </div>
+        <div class="note">Не создавайте временного пользователя вручную — дойдите по экранам мастера до окна переноса данных.</div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li>Открыть крышку нового <strong>MacBook Air M5</strong> (или нажать кнопку питания Touch ID)
+              <ul>
+                <li>Выбрать язык (<strong>Русский</strong>), страну/регион и подключиться к домашнему <strong>Wi-Fi</strong></li>
+                <li>На экране <strong>Ассистент миграции</strong> выбрать верхний пункт: <strong>С компьютера Mac, резервной копии Time Machine или загрузочного диска</strong> → <strong>Продолжить</strong></li>
+                <li>В списке найденных источников кликнуть по иконке вашего <strong>Mac mini</strong> → <strong>Продолжить</strong></li>
+                <li><strong>Сверка кода:</strong> убедиться, что <strong>6-значный код безопасности</strong> на экране MacBook Air и на экране Mac mini полностью совпадает → нажать <strong>Продолжить</strong> на Mac mini</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="step" data-step-id="m-3">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">3</span>Проверка 4 галочек и запуск копирования</div>
+          <span class="env-tag">MacBook Air M5 · Выбор данных</span>
+        </div>
+        <div class="note">После подсчёта объёма на экране MacBook Air откроется окно <strong>«Выбор информации для переноса»</strong>. Все 4 категории отмечены синими галочками по умолчанию — сверьте их перед стартом:</div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li>☑ <strong>Ваша учётная запись (<code><span data-cfg="user">admin</span></code>)</strong> — переносит <code>/Users/<span data-cfg="user">admin</span></code>, <code>~/.zshrc</code>, <code>~/.ssh</code>, скрипты и локальную связку ключей
+              <ul>
+                <li><em>Только если внизу окна не хватает места под 512 ГБ:</em> нажать стрелку <code>&gt;</code> слева от имени и снять галочку с папки <strong>Загрузки (Downloads)</strong></li>
+              </ul>
+            </li>
+            <li>☑ <strong>Программы (Applications)</strong> — все установленные приложения с Mac mini</li>
+            <li>☑ <strong>Другие файлы и папки</strong> — <strong>обязательно оставить!</strong> Именно здесь переезжает каталог <code><span data-cfg="brew">/opt/homebrew</span></code></li>
+            <li>☑ <strong>Настройки системы и сети</strong> — пароли Wi-Fi, настройки macOS и окружения</li>
+            <li>Нажать <strong>Продолжить</strong> (при запросе задать/подтвердить пароль для профиля <code><span data-cfg="user">admin</span></code>) и дождаться окончания переноса</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="step" data-step-id="m-4">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">4</span>Перезагрузка и первый вход в профиль <span data-cfg="user">admin</span></div>
+          <span class="env-tag">MacBook Air M5 · Финал</span>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li>После завершения копирования нажать <strong>Перезагрузить (Restart Now)</strong> на MacBook Air M5 (на Mac mini нажать <strong>Готово</strong>)</li>
+            <li>На экране входа выбрать свою перенесённую учётную запись <code><span data-cfg="user">admin</span></code> и ввести <strong>привычный пароль с Mac mini</strong></li>
+            <li>Пройти 3 финальных экрана первичной активации нового железа:
+              <ul>
+                <li>Ввести пароль от <strong>Аккаунта Apple (Apple ID)</strong> для подключения iCloud, Find My и Связки ключей iCloud</li>
+                <li>Зарегистрировать отпечаток пальца для <strong>Touch ID</strong></li>
+                <li><strong>Проверка:</strong> открылся ваш знакомый рабочий стол с теми же обоями, иконками в Dock и всеми файлами</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="next-tab-wrap">
+          <button class="next-tab-btn" id="goTabPost" type="button">
+            <span>Перейти к 3-й вкладке: Проверка Homebrew, SSH и Tailscale</span>
+            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ВКЛАДКА 3: ПРОВЕРКА ПОСЛЕ ВХОДА -->
+    <main id="tab-post" class="steps tab-panel">
+      <div class="summary-bar">
+        <strong>Этап 3 — Диагностика и привязка системных служб на новом MacBook Air M5.</strong>
+        Файлы <code><span data-cfg="brew">/opt/homebrew</span></code>, <code>~/.zshrc</code> и <code>~/.ssh</code> уже на месте, но на новом железе нужно активировать Command Line Tools, выдать доступ Терминалу в настройках безопасности и развести узлы <code>Tailscale</code> по разным именам.
+      </div>
+
+      <section class="step open" data-step-id="o-1">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">1</span>Read-Only экспресс-диагностика Zsh, Homebrew, SSH и Tailscale</div>
+          <span class="env-tag">MacBook Air M5 · Read-Only</span>
+        </div>
+        <div class="note">Запустите в Терминале нового MacBook — скрипт проверит, что путь пользователя, <code>brew</code>, ключи <code>~/.ssh</code> и бинарник <code>tailscale</code> перенеслись без потерь.</div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH · READ-ONLY АУДИТ ПЕРЕЕЗДА ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  TMP="$(mktemp)"
+  {
+    echo "=== HOST &amp; USER ==="
+    scutil --get ComputerName 2&gt;/dev/null || hostname
+    echo "USER=$USER | HOME=$HOME | SHELL=$SHELL"
+    echo "=== HOMEBREW ==="
+    which brew || echo "BREW_NOT_IN_PATH"
+    brew --version 2&gt;/dev/null | head -n 1 || true
+    echo "=== SSH DIR &amp; AGENT ==="
+    ls -ld "$HOME/.ssh" "$HOME/.ssh"/id_* 2&gt;/dev/null || echo "NO_SSH"
+    ssh-add -l 2&gt;&amp;1 || true
+    echo "=== TAILSCALE ==="
+    which tailscale || echo "NO_TAILSCALE_CLI"
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат проверки</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> <code>HOME=/Users/<span data-cfg="user">admin</span></code>, <code>which brew</code> возвращает <code><span data-cfg="brew">/opt/homebrew</span>/bin/brew</code>, все файлы в <code>~/.ssh</code> на месте, маркер <code>OK COPY</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="step" data-step-id="o-2">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">2</span>Активация Xcode Command Line Tools, Homebrew и ключей SSH</div>
+          <span class="env-tag">MacBook Air M5 · Zsh</span>
+        </div>
+        <div class="note">Подтягиваем системные заголовки компилятора под новую систему и привязываем парольные фразы SSH-ключей к локальному Keychain чипа M5.</div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH · ФИКС BREW + SSH KEYCHAIN ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  TMP="$(mktemp)"
+  {
+    xcode-select -p &gt;/dev/null 2&gt;&amp;1 || xcode-select --install || true
+    if [ -d "$HOME/.ssh" ]; then
+      chmod 700 "$HOME/.ssh"
+      chmod 600 "$HOME/.ssh"/id_* 2&gt;/dev/null || true
+      chmod 644 "$HOME/.ssh"/*.pub "$HOME/.ssh/config" \
+        "$HOME/.ssh/known_hosts" 2&gt;/dev/null || true
+      ssh-add --apple-use-keychain 2&gt;/dev/null || true
+    fi
+    brew doctor || true
+    ssh-add -l || true
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> если появилось окно установки <em>Инструментов разработчика командной строки</em> — нажмите <strong>Установить</strong>; <code>brew doctor</code> выводит <code>Your system is ready to brew.</code>; <code>ssh-add -l</code> показывает отпечатки ключей без ошибок прав доступа.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="step" data-step-id="o-3">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">3</span>Разрешения безопасности (TCC) и разделение узлов Tailscale</div>
+          <span class="env-tag">MacBook Air M5 · GUI + CLI</span>
+        </div>
+        <div class="callout">
+          <strong>Защита от конфликта имён в сети:</strong> после клонирования MacBook унаследует сетевое имя Mac mini. Переименуйте ноутбук в <code data-cfg="host">MacBook-Air-M5</code> до повторного входа в Tailscale, чтобы оба компьютера корректно виделись в вашей tailnet-сети.
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Системные настройки</strong>
+              <ul>
+                <li><strong>Основные → Об этом устройстве → Имя</strong> → изменить на <strong><code><span data-cfg="host">MacBook-Air-M5</span></code></strong></li>
+                <li><strong>Конфиденциальность и безопасность → Доступ к диску (Full Disk Access)</strong> → включить тумблер для <strong>Терминала</strong> <em>(чтобы Zsh-скрипты без запросов работали с папкой <code>~/Downloads</code>)</em></li>
+              </ul>
+            </li>
+            <li><strong>Строка меню → значок Tailscale:</strong> нажать <strong>Log in / Re-authenticate</strong> и подтвердить вход в браузере (затем проверить в терминале <button class="cmd-chip" type="button" title="Копировать команду">tailscale status</button>)</li>
+            <li><strong>Приложения с привязкой к устройству:</strong> перелогиниться в мессенджеры (Telegram, WhatsApp) и проверить лицензии платных утилит</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <div class="footer-hint">Подсказка: клик по цифре шага отмечает его выполненным (прогресс сохраняется в браузере).</div>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+
+    const icons = {
+      sun: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>',
+      copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>',
+      check: '<polyline points="20 6 9 17 4 12"></polyline>'
+    };
+
+    function applyTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      localStorage.setItem('mac_m5_migration_theme', theme);
+      const nextLabel = theme === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+      themeIcon.innerHTML = theme === 'dark' ? icons.sun : icons.moon;
+      toggleBtn.title = nextLabel;
+      toggleBtn.setAttribute('aria-label', nextLabel);
+    }
+
+    applyTheme(localStorage.getItem('mac_m5_migration_theme') || 'light');
+
+    toggleBtn.addEventListener('click', () => {
+      applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+    }
+
+    document.querySelectorAll('.code-card').forEach(card => {
+      const head = card.querySelector('.code-head');
+      const btn = card.querySelector('.copy-btn');
+      const pre = card.querySelector('pre');
+      if (!head || !btn || !pre) return;
+
+      btn.innerHTML = `<svg viewBox="0 0 24 24">${icons.copy}</svg>`;
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        await copyText(pre.textContent);
+        btn.classList.add('copied');
+        btn.innerHTML = `<svg viewBox="0 0 24 24">${icons.check}</svg>`;
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = `<svg viewBox="0 0 24 24">${icons.copy}</svg>`;
+        }, 1600);
+      });
+
+      const act = document.createElement('div');
+      act.className = 'code-actions';
+      const tgl = document.createElement('button');
+      tgl.type = 'button';
+      tgl.className = 'code-toggle';
+      tgl.setAttribute('aria-expanded', 'false');
+      tgl.title = 'Развернуть код';
+      tgl.setAttribute('aria-label', tgl.title);
+      const cnt = document.createElement('span');
+      tgl.appendChild(cnt);
+      tgl.insertAdjacentHTML(
+        'beforeend',
+        '<svg class="code-chev" viewBox="0 0 24 24" aria-hidden="true">' +
+        '<polyline points="6 9 12 15 18 9"></polyline></svg>'
+      );
+      act.appendChild(btn);
+      act.appendChild(tgl);
+      head.appendChild(act);
+
+      const syncCnt = () => {
+        const tx = pre.textContent.replace(/\n+$/, '');
+        const n = tx ? tx.split('\n').length : 0;
+        cnt.textContent = `${n} стр.`;
+      };
+      syncCnt();
+
+      head.addEventListener('click', () => {
+        const op = card.classList.toggle('open');
+        tgl.setAttribute('aria-expanded', String(op));
+        tgl.title = op ? 'Свернуть код' : 'Развернуть код';
+        tgl.setAttribute('aria-label', tgl.title);
+      });
+    });
+
+    document.querySelectorAll('.cmd-chip').forEach(chip => {
+      const cmd = chip.textContent.trim();
+      chip.innerHTML = `<span>${cmd}</span><svg viewBox="0 0 24 24">${icons.copy}</svg>`;
+      chip.addEventListener('click', async () => {
+        const currentCmd = chip.querySelector('span').textContent.trim();
+        await copyText(currentCmd);
+        chip.classList.add('copied');
+        chip.querySelector('svg').innerHTML = icons.check;
+        setTimeout(() => {
+          chip.classList.remove('copied');
+          chip.querySelector('svg').innerHTML = icons.copy;
+        }, 1600);
+      });
+    });
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    function activateTab(tabId) {
+      tabBtns.forEach(b => {
+        const active = b.dataset.tab === tabId;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      tabPanels.forEach(p => p.classList.toggle('active', p.id === tabId));
+      localStorage.setItem('mac_m5_migration_tab', tabId);
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+    });
+
+    const goTabMigrate = document.getElementById('goTabMigrate');
+    if (goTabMigrate) {
+      goTabMigrate.addEventListener('click', () => {
+        activateTab('tab-migrate');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    const goTabPost = document.getElementById('goTabPost');
+    if (goTabPost) {
+      goTabPost.addEventListener('click', () => {
+        activateTab('tab-post');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    const savedTab = localStorage.getItem('mac_m5_migration_tab');
+    if (savedTab && document.getElementById(savedTab)) {
+      activateTab(savedTab);
+    }
+
+    const doneKey = 'mac_m5_migration_done';
+    let doneMap = {};
+    try {
+      doneMap = JSON.parse(localStorage.getItem(doneKey) || '{}');
+    } catch {
+      doneMap = {};
+    }
+
+    function renderStepNum(step, isDone) {
+      const numEl = step.querySelector('.num');
+      if (!numEl.dataset.origNum) numEl.dataset.origNum = numEl.textContent.trim();
+      step.classList.toggle('done', isDone);
+      numEl.innerHTML = isDone
+        ? `<svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5">${icons.check}</svg>`
+        : numEl.dataset.origNum;
+    }
+
+    const mobileQuery = window.matchMedia('(max-width: 520px)');
+    document.querySelectorAll('.step').forEach(step => {
+      const head = step.querySelector('.step-head');
+      const numEl = step.querySelector('.num');
+      const stepId = step.dataset.stepId;
+
+      if (stepId && doneMap[stepId]) {
+        renderStepNum(step, true);
+      }
+
+      numEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!stepId) return;
+        const next = !step.classList.contains('done');
+        renderStepNum(step, next);
+        if (next) doneMap[stepId] = true;
+        else delete doneMap[stepId];
+        localStorage.setItem(doneKey, JSON.stringify(doneMap));
+      });
+
+      head.insertAdjacentHTML('beforeend', '<svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>');
+      head.addEventListener('click', () => {
+        if (!mobileQuery.matches) return;
+        const wasOpen = step.classList.contains('open');
+        step.closest('.tab-panel').querySelectorAll('.step.open').forEach(s => s.classList.remove('open'));
+        if (!wasOpen) step.classList.add('open');
+      });
+    });
+
+    const cfgKey = 'mac_m5_migration_cfg';
+    const cfgDef = {
+      link: 'wifi',
+      user: 'admin',
+      host: 'MacBook-Air-M5',
+      brew: '/opt/homebrew',
+      snap: 'Migration_Snap',
+      limit: '440'
+    };
+    const $ = id => document.getElementById(id);
+    const cfgEls = {
+      link: $('cfgLink'),
+      user: $('cfgUser'),
+      host: $('cfgHost'),
+      brew: $('cfgBrew'),
+      snap: $('cfgSnap'),
+      limit: $('cfgLimit'),
+      badge: $('cfgBadge'),
+      sumPath: $('cfgSumPath'),
+      tree: $('cfgTree'),
+      reset: $('cfgReset')
+    };
+
+    const cleanSeg = (r, fb) =>
+      String(r || '').trim().replace(/[^a-zA-Z0-9._-]/g, '') || fb;
+    const cleanPath = (r, fb) =>
+      String(r || '').trim().replace(/[^a-zA-Z0-9._\/-]/g, '')
+        .replace(/\/+/g, '/').replace(/\/+$/g, '') || fb;
+    const cleanNum = (r, fb) =>
+      String(r || '').trim().replace(/[^0-9]/g, '') || fb;
+
+    function renderCfg(c, sync = false) {
+      const n = {
+        link: ['wifi', 'tb'].includes(c.link) ? c.link : 'wifi',
+        user: cleanSeg(c.user, cfgDef.user),
+        host: cleanSeg(c.host, cfgDef.host),
+        brew: cleanPath(c.brew, cfgDef.brew),
+        snap: cleanSeg(c.snap, cfgDef.snap),
+        limit: cleanNum(c.limit, cfgDef.limit)
+      };
+      if (sync) {
+        cfgEls.link.value = n.link;
+        cfgEls.user.value = n.user;
+        cfgEls.host.value = n.host;
+        cfgEls.brew.value = n.brew;
+        cfgEls.snap.value = n.snap;
+        cfgEls.limit.value = n.limit;
+      }
+      const isTb = n.link === 'tb';
+      const linkBadge = isTb ? 'Thunderbolt' : 'Wi-Fi 7';
+      const linkDesc = isTb
+        ? 'Прямой кабель Thunderbolt / USB4 между портами Mac (~5–10 мин на 300 ГБ).'
+        : 'Оба Mac в одной сети Wi-Fi; MacBook подключён к розетке по MagSafe 3 (~30–60 мин).';
+
+      cfgEls.badge.textContent = linkBadge;
+      cfgEls.sumPath.textContent = `/Users/${n.user} → ${n.host}`;
+      cfgEls.tree.textContent = [
+        `Mac mini (Apple Silicon) ══[${linkBadge}]══▶ ${n.host} (M5)`,
+        `├── /Users/${n.user}/          ← профиль, .zshrc, .ssh, скрипты`,
+        `├── /Applications/           ← все программы (кроме привязки к железу)`,
+        `├── ${n.brew}/            ← формулы и пакеты Homebrew (ARM64)`,
+        `└── System & Keychain        ← настройки Wi-Fi, пароли, сертификаты`
+      ].join('\n');
+
+      const vals = {
+        user: n.user,
+        host: n.host,
+        brew: n.brew,
+        snap: n.snap,
+        limit: n.limit,
+        link_badge: linkBadge,
+        link_desc: linkDesc
+      };
+      document.querySelectorAll('[data-cfg]').forEach(el => {
+        if (el.dataset.cfg in vals) el.textContent = vals[el.dataset.cfg];
+      });
+      document.title = `Mac Migration Kit — /Users/${n.user} → ${n.host}`;
+      localStorage.setItem(cfgKey, JSON.stringify(n));
+    }
+
+    const readForm = () => ({
+      link: cfgEls.link.value,
+      user: cfgEls.user.value,
+      host: cfgEls.host.value,
+      brew: cfgEls.brew.value,
+      snap: cfgEls.snap.value,
+      limit: cfgEls.limit.value
+    });
+
+    let init = { ...cfgDef };
+    try {
+      const sv = JSON.parse(localStorage.getItem(cfgKey) || 'null');
+      if (sv && typeof sv === 'object') init = { ...cfgDef, ...sv };
+    } catch {}
+
+    cfgEls.link.addEventListener('change', () => renderCfg(readForm()));
+    [cfgEls.user, cfgEls.host, cfgEls.brew, cfgEls.snap, cfgEls.limit]
+      .forEach(x => x.addEventListener('input', () => renderCfg(readForm())));
+    cfgEls.reset.addEventListener('click', () => renderCfg(cfgDef, true));
+    renderCfg(init, true);
+  </script>
+</body>
+</html>
