@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NAS Kit — Synology DSM (DS416slim → DS920+)</title>
+  <style>
+    /* --- СВЕТЛАЯ И ТЁМНАЯ ПАЛИТРА В СТИЛЕ APPLE HIG --- */
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-code: #f2f2f5;
+      --text: #1d1d1f;
+      --text-muted: #6e6e73;
+      --border: #d2d2d7;
+      --border-code: #dcdce2;
+      --accent: #0071e3;
+      --badge-bg: #e8f2fc;
+      --badge-text: #0066cc;
+      --ok: #1f883d;
+      --ok-bg: #eaf6ee;
+      --warn-bg: #fff8e6;
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400e;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      --header-bg: rgba(245, 245, 247, 0.88);
+    }
+
+    [data-theme="dark"] {
+      --bg: #383d46;
+      --surface: #2b303b;
+      --surface-code: #232832;
+      --text: #f1f5f9;
+      --text-muted: #b8c0cc;
+      --border: #4b5262;
+      --border-code: #3d4454;
+      --accent: #60a5fa;
+      --badge-bg: #1e3148;
+      --badge-text: #7cc4fa;
+      --ok: #3fb950;
+      --ok-bg: #193226;
+      --warn-bg: #3b3120;
+      --warn-border: rgba(245, 158, 11, 0.5);
+      --warn-text: #fcd34d;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      --header-bg: rgba(56, 61, 70, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.48;
+      padding: 0 16px 36px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* --- ЛИПКАЯ ШАПКА СТРАНИЦЫ --- */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 -6px 14px;
+      padding: 14px 6px 12px;
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .title-group svg {
+      width: 19px;
+      height: 19px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.9;
+      flex-shrink: 0;
+    }
+
+    .title-group h1 {
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    /* --- ПЕРЕКЛЮЧАТЕЛЬ СВЕТЛОЙ/ТЁМНОЙ ТЕМЫ --- */
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .theme-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    /* --- ПАНЕЛЬ ВКЛАДОК --- */
+    .tabs {
+      display: inline-flex;
+      gap: 3px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .tab-ico {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      border-color: rgba(37, 99, 235, 0.45);
+      box-shadow: var(--shadow);
+    }
+
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* --- АККОРДЕОН ПАРАМЕТРОВ СЕРВЕРА --- */
+    .cfg-acc {
+      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .cfg-sum {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+      padding: 9px 12px;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+      font-size: 12.5px;
+    }
+
+    .cfg-sum::-webkit-details-marker {
+      display: none;
+    }
+
+    .cfg-sum-l {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .cfg-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      flex-shrink: 0;
+    }
+
+    .cfg-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .cfg-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .cfg-sum-r {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--accent);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .cfg-chev {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      transition: transform 0.16s ease;
+    }
+
+    .cfg-acc[open] .cfg-chev {
+      transform: rotate(180deg);
+    }
+
+    .cfg-body {
+      border-top: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cfg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .cfg-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cfg-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .cfg-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .cfg-field label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .cfg-input,
+    .cfg-select {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-code);
+      background: var(--surface-code);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .cfg-select {
+      font-family: inherit;
+    }
+
+    .cfg-input:focus,
+    .cfg-select:focus {
+      border-color: var(--accent);
+    }
+
+    .cfg-reset {
+      align-self: flex-start;
+      height: 27px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .cfg-reset:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .cfg-tree-box {
+      background: var(--surface-code);
+      border: 1px solid var(--border-code);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .cfg-tree-hd {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .cfg-tree {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text);
+      white-space: pre;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* --- КОНТЕЙНЕРЫ ВКЛАДОК И КАРТОЧЕК --- */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .summary-bar {
+      background: var(--surface);
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      border-radius: 12px;
+      padding: 12px 15px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .summary-bar strong {
+      color: var(--text);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 14px;
+      margin-top: 8px;
+    }
+
+    .summary-item {
+      background: var(--surface-code);
+      border: 1px solid var(--border-code);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+
+    .summary-item .tag-title {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--badge-text);
+      margin-bottom: 3px;
+    }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.18s ease, border-color 0.18s ease;
+    }
+
+    .step.done {
+      border-color: rgba(31, 136, 61, 0.55);
+    }
+
+    .step.done .step-title {
+      color: var(--text-muted);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .num:hover {
+      border-color: var(--accent);
+    }
+
+    .step.done .num {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .env-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .note {
+      font-size: 12.8px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+
+    .note strong {
+      color: var(--text);
+    }
+
+    .callout {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .callout strong {
+      color: inherit;
+    }
+
+    .info-box {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 9px;
+      font-size: 12.6px;
+      line-height: 1.52;
+      background: var(--badge-bg);
+      border: 1px solid rgba(37, 99, 235, 0.38);
+      color: var(--text);
+    }
+
+    .info-box-title {
+      font-weight: 600;
+      color: var(--badge-text);
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+
+    .info-box p {
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .info-box p strong,
+    .info-box strong {
+      color: var(--text);
+    }
+
+    .info-box code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.8px;
+      color: var(--text);
+      background: var(--surface);
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid var(--border-code);
+    }
+
+    .os-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 6px 0 8px;
+    }
+
+    .os-card {
+      background: var(--surface);
+      border: 1px solid rgba(37, 99, 235, 0.32);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.3px;
+      color: var(--text-muted);
+    }
+
+    .os-card-hd {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+      font-size: 12.5px;
+    }
+
+    .os-card ul {
+      margin: 0 0 0 16px;
+    }
+
+    .os-card li {
+      margin: 2px 0;
+    }
+
+    .os-note {
+      font-size: 12.2px;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(37, 99, 235, 0.25);
+      padding-top: 6px;
+    }
+
+    .sub-head {
+      margin-top: 10px;
+      margin-bottom: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* --- БЛОКИ КОДА И ОЖИДАЕМОГО РЕЗУЛЬТАТА --- */
+    .code-card {
+      margin-top: 8px;
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      background: var(--surface-code);
+      border-bottom: 1px solid rgba(37, 99, 235, 0.3);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .code-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .code-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .code-toggle:hover {
+      background: rgba(59, 130, 246, 0.12);
+      color: var(--text);
+    }
+
+    .code-chev {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      transition: transform 0.16s ease;
+    }
+
+    .code-card.open .code-chev {
+      transform: rotate(180deg);
+    }
+
+    .code-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .code-body {
+      padding: 10px 12px;
+      background: var(--surface);
+      overflow-x: auto;
+    }
+
+    .code-body pre {
+      line-height: 18px;
+    }
+
+    .code-card:not(.open) .code-body {
+      overflow: hidden;
+    }
+
+    .code-card:not(.open) .code-body pre {
+      max-height: 36px;
+      overflow: hidden;
+    }
+
+    pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--text);
+      white-space: pre;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--accent);
+      border: none;
+      border-radius: 6px;
+      padding: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .copy-btn.copied {
+      color: var(--ok);
+    }
+
+    .copy-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+    }
+
+    /* --- ДРЕВОВИДНЫЕ СПИСКИ --- */
+    .tree-box {
+      background: var(--surface-code);
+      border: 1px solid rgba(37, 99, 235, 0.42);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--text-muted);
+    }
+
+    .tree-box strong {
+      display: inline;
+      color: var(--text);
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      border-radius: 5px;
+      padding: 1px 6px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .tree-box code,
+    .note code,
+    .callout code,
+    .summary-bar code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .tree {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .tree ul {
+      list-style: none;
+      margin: 2px 0 2px 8px;
+      padding-left: 16px;
+      border-left: 1px solid rgba(37, 99, 235, 0.75);
+    }
+
+    .tree li {
+      position: relative;
+      padding: 3px 0;
+    }
+
+    .tree ul > li::before {
+      content: "";
+      position: absolute;
+      left: -16px;
+      top: 14px;
+      width: 12px;
+      height: 1px;
+      background: rgba(37, 99, 235, 0.75);
+    }
+
+    .tree ul > li:last-child::after {
+      content: "";
+      position: absolute;
+      left: -17px;
+      top: 15px;
+      bottom: 0;
+      width: 2px;
+      background: var(--surface-code);
+    }
+
+    /* --- ОЖИДАЕМЫЙ РЕЗУЛЬТАТ И ПРОВЕРКА --- */
+    .expected {
+      margin-top: 0;
+      border: none;
+      border-top: 1px solid rgba(37, 99, 235, 0.3);
+      border-radius: 0;
+      background: var(--surface-code);
+      font-size: 12.5px;
+    }
+
+    .expected.standalone {
+      margin-top: 8px;
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .expected summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .expected summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .expected summary svg {
+      width: 14px;
+      height: 14px;
+      stroke: rgba(59, 130, 246, 0.8);
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .expected[open] summary svg {
+      transform: rotate(90deg);
+    }
+
+    .expected-body {
+      padding: 0 12px 9px 30px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .expected-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .expected-body strong {
+      color: var(--text);
+    }
+
+    .expected-pre {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-code);
+      overflow-x: auto;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    /* --- КЛИКАБЕЛЬНЫЕ ЧИПЫ КОМАНД И ССЫЛОК --- */
+    .cmd-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      border-radius: 5px;
+      padding: 1px 6px;
+      margin: 1px 1px;
+      cursor: pointer;
+      vertical-align: baseline;
+      text-decoration: none;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .cmd-chip:hover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.06);
+    }
+
+    .cmd-chip svg {
+      width: 12px;
+      height: 12px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+    }
+
+    .cmd-chip.copied {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .cmd-chip.copied svg {
+      stroke: var(--ok);
+    }
+
+    .ext-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--badge-bg);
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      border-radius: 6px;
+      padding: 2px 8px;
+      margin: 1px 2px;
+      text-decoration: none;
+      vertical-align: baseline;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ext-link:hover {
+      opacity: 0.88;
+      border-color: var(--accent);
+    }
+
+    .ext-link svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+    }
+
+    /* --- КНОПКА ПЕРЕХОДА К СЛЕДУЮЩЕМУ ЭТАПУ --- */
+    .next-tab-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+
+    .next-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: opacity 0.15s ease;
+    }
+
+    .next-tab-btn:hover {
+      opacity: 0.92;
+    }
+
+    .next-tab-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+    }
+
+    .footer-hint {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* --- ТЁМНАЯ ТЕМА: ПЕРЕОПРЕДЕЛЕНИЕ РАМОК И ПОВЕРХНОСТЕЙ --- */
+    [data-theme="dark"] .step,
+    [data-theme="dark"] .summary-bar,
+    [data-theme="dark"] .code-card,
+    [data-theme="dark"] .tree-box,
+    [data-theme="dark"] .num,
+    [data-theme="dark"] .tab-btn.active,
+    [data-theme="dark"] .cfg-acc,
+    [data-theme="dark"] .expected.standalone {
+      border-color: rgba(96, 165, 250, 0.48);
+    }
+
+    [data-theme="dark"] .step.done {
+      border-color: rgba(63, 185, 80, 0.58);
+    }
+
+    [data-theme="dark"] .code-head {
+      background: #313744;
+      border-bottom-color: rgba(96, 165, 250, 0.34);
+    }
+
+    [data-theme="dark"] .code-body {
+      background: #1b1f27;
+    }
+
+    [data-theme="dark"] .expected {
+      background: #313744;
+      border-top-color: rgba(96, 165, 250, 0.34);
+    }
+
+    [data-theme="dark"] .tree-box strong,
+    [data-theme="dark"] .cmd-chip {
+      background: #3a4252;
+      border-color: rgba(96, 165, 250, 0.5);
+    }
+
+    [data-theme="dark"] .tree ul {
+      border-left-color: rgba(96, 165, 250, 0.78);
+    }
+
+    [data-theme="dark"] .tree ul > li::before {
+      background: rgba(96, 165, 250, 0.78);
+    }
+
+    /* --- АДАПТИВНОСТЬ --- */
+    @media (max-width: 720px) {
+      .cfg-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .summary-grid,
+      .os-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .title-group {
+        order: 1;
+      }
+
+      .title-group h1 {
+        font-size: 15.5px;
+      }
+
+      .header-actions {
+        order: 2;
+      }
+
+      .cfg-meta,
+      .cfg-sum-r span {
+        display: none;
+      }
+
+      .tabs {
+        order: 3;
+        width: 100%;
+      }
+
+      .tab-btn {
+        flex: 1;
+        padding: 5px 4px;
+        font-size: 11px;
+        gap: 3px;
+      }
+
+      .tree ul {
+        margin-left: 4px;
+        padding-left: 11px;
+      }
+
+      .tree ul > li::before {
+        left: -11px;
+        width: 8px;
+      }
+
+      .tree ul > li:last-child::after {
+        left: -12px;
+      }
+
+      .expected-body {
+        padding: 0 10px 8px 12px;
+      }
+
+      .step-head {
+        margin-bottom: 0;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .step-title {
+        flex: 1;
+      }
+
+      .step.open .step-head {
+        margin-bottom: 10px;
+      }
+
+      .step > :not(.step-head) {
+        display: none;
+      }
+
+      .step.open > :not(.step-head) {
+        display: block;
+      }
+
+      .step-chevron {
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        stroke: var(--accent);
+        fill: none;
+        stroke-width: 2;
+        flex-shrink: 0;
+        transition: transform 0.18s ease;
+      }
+
+      .step.open .step-chevron {
+        transform: rotate(90deg);
+      }
+    }
+
+    @media (min-width: 521px) {
+      .step-chevron {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ЛИПКАЯ ШАПКА -->
+    <header>
+      <div class="title-group" title="Инструкция сборки NAS Synology DSM на ПК">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="6" rx="1.8"></rect>
+          <rect x="3" y="14" width="18" height="6" rx="1.8"></rect>
+          <circle cx="7" cy="7" r="0.9"></circle>
+          <circle cx="7" cy="17" r="0.9"></circle>
+        </svg>
+        <h1>NAS Kit · DSM</h1>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" type="button" data-tab="tab-prep" role="tab" aria-selected="true" title="1. Подготовка и флешка Arc Loader">
+          <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2v13"></path>
+            <path d="M8 6l4-4 4 4"></path>
+            <rect x="5" y="15" width="14" height="7" rx="2"></rect>
+          </svg><span>1. Старт</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tab-bios" role="tab" aria-selected="false" title="2. Железо и настройка BIOS MSI">
+          <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <rect x="9" y="9" width="6" height="6"></rect>
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"></path>
+          </svg><span>2. BIOS</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tab-arc" role="tab" aria-selected="false" title="3. Сборка загрузчика Arc Loader">
+          <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg><span>3. Loader</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tab-dsm" role="tab" aria-selected="false" title="4. Установка DSM и демонтаж GTX 1080 Ti">
+          <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"></path>
+          </svg><span>4. DSM</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tab-tune" role="tab" aria-selected="false" title="5. Тюнинг 24/7 и хранилище Btrfs">
+          <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.15H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg><span>5. 24/7</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-btn" id="themeToggle" type="button" title="Тёмная тема" aria-label="Тёмная тема">
+          <svg id="themeIcon" viewBox="0 0 24 24"></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- СВОРАЧИВАЕМЫЙ АККОРДЕОН ПАРАМЕТРОВ СЕРВЕРА -->
+    <details class="cfg-acc" id="cfgAcc">
+      <summary class="cfg-sum">
+        <span class="cfg-sum-l">
+          <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <span class="cfg-badge" id="cfgBadge">DS920+</span>
+          <span class="cfg-path" id="cfgSumPath">http://192.168.1.50:5000</span>
+          <span class="cfg-meta" id="cfgSumMeta">· DSM 7.1.1 · Диск 1 ТБ</span>
+        </span>
+        <span class="cfg-sum-r">
+          <span>Параметры NAS</span>
+          <svg class="cfg-chev" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </span>
+      </summary>
+
+      <div class="cfg-body">
+        <div class="cfg-grid">
+          <div class="cfg-form">
+            <div class="cfg-row">
+              <div class="cfg-field">
+                <label for="cfgModel">Модель в Arc Loader</label>
+                <select class="cfg-select" id="cfgModel">
+                  <option value="DS920+" selected>DS920+ (Оптимально · x86_64 аналог DS416slim)</option>
+                  <option value="DS416slim">DS416slim (Исходная модель · ARMv7 → DS920+)</option>
+                  <option value="SA6400">SA6400 (Новое ядро 5.10 · макс. мощь)</option>
+                  <option value="DS918+">DS918+ (Классика · 4 отсека)</option>
+                </select>
+              </div>
+              <div class="cfg-field">
+                <label for="cfgVer">Версия DSM (7.1.1 / 7.2)</label>
+                <input class="cfg-input" id="cfgVer" type="text" maxlength="16" value="7.1.1" spellcheck="false">
+              </div>
+            </div>
+            <div class="cfg-row">
+              <div class="cfg-field">
+                <label for="cfgIp">IP нового NAS в сети</label>
+                <input class="cfg-input" id="cfgIp" type="text" maxlength="32" value="192.168.1.50" spellcheck="false">
+              </div>
+              <div class="cfg-field">
+                <label for="cfgSrcIp">IP старого NAS (для миграции)</label>
+                <input class="cfg-input" id="cfgSrcIp" type="text" maxlength="32" value="192.168.1.40" spellcheck="false">
+              </div>
+            </div>
+            <div class="cfg-row">
+              <div class="cfg-field">
+                <label for="cfgDisk">Накопитель данных</label>
+                <input class="cfg-input" id="cfgDisk" type="text" maxlength="24" value="1 ТБ" spellcheck="false">
+              </div>
+              <div class="cfg-field">
+                <label for="cfgHost">Имя сервера (Hostname)</label>
+                <input class="cfg-input" id="cfgHost" type="text" maxlength="24" value="HomeNAS" spellcheck="false">
+              </div>
+            </div>
+            <div class="cfg-row">
+              <div class="cfg-field">
+                <label for="cfgPool">Файловая система</label>
+                <select class="cfg-select" id="cfgPool">
+                  <option value="Btrfs" selected>Btrfs (снимки + защита)</option>
+                  <option value="ext4">ext4 (макс. совместимость)</option>
+                </select>
+              </div>
+              <div class="cfg-field" style="justify-content: flex-end;">
+                <button class="cfg-reset" id="cfgReset" type="button">Сбросить по умолчанию</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cfg-tree-box">
+            <div class="cfg-tree-hd">Топология будущего сервера</div>
+            <pre class="cfg-tree" id="cfgTree"></pre>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ================================================================= -->
+    <!-- ВКЛАДКА 1: ПОДГОТОВКА И ФЛЕШКА ARC LOADER                         -->
+    <!-- ================================================================= -->
+    <main id="tab-prep" class="steps tab-panel active">
+      <div class="summary-bar">
+        <strong>Этап 1 — Универсальное развёртывание Synology DSM на x86_64 ПК и миграция со старого NAS (на примере DS416slim · ds-slim2 · DSM 7.1.1-42962 Update 9).</strong>
+        Инструкция подходит как для сборки NAS «с нуля», так и для полного переезда со старых ARM/x86 моделей Synology на производительный сервер 24/7 без видеокарты.
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="tag-title">Модель накопителя: DS416slim → <span data-cfg="model">DS920+</span></span>
+            Ваш исходный накопитель <strong>Synology DS416slim</strong> (4 отсека, ARM Marvell Armada 385, 512 МБ ОЗУ, <strong>DSM 7.1.1-42962 Update 9</strong>) переносится на x86_64 ПК. В <strong>Arc Loader</strong> нет 32-битного ARM-профиля <code>DS416slim</code>, поэтому выбирается ближайший 4-дисковый x64-аналог <strong><span data-cfg="model">DS920+</span></strong> с идентичной оболочкой <strong>DSM <span data-cfg="ver">7.1.1</span></strong>.
+          </div>
+          <div class="summary-item">
+            <span class="tag-title">Универсальная конфигурация</span>
+            USB-флешка с Arc Loader + накопитель <strong><span data-cfg="disk">1 ТБ</span></strong> (пул <span data-cfg="pool">Btrfs</span>) + Ethernet. Основной системный диск ПК (например, SSD 119 ГБ с Windows) полностью отключается.
+          </div>
+        </div>
+      </div>
+
+      <!-- ШАГ 1 -->
+      <section class="step open" data-step-id="p-1">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">1</span>Снятие резервной копии настроек со старого NAS (опционально)</div>
+          <span class="env-tag">Старый NAS · 3 мин</span>
+        </div>
+        <div class="note">Если вы переезжаете со старого Synology (например, <strong>ds-slim2 / DS416slim</strong>), сохраните файл конфигурации <code>.dss</code>, чтобы в 2 клика перенести пользователей, права доступа, расписания и сетевые папки.</div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Экспорт конфигурации в Панели управления старого NAS:</strong>
+              <ul>
+                <li>Открыть <strong>Панель управления → Обновление и восстановление</strong> <em>(иконка со стрелками в ряду «Система»)</em></li>
+                <li>Перейти на вкладку <strong>Резервирование конфигурации</strong> → нажать <strong>Резервирование конфигурации</strong></li>
+                <li>Сохранить на рабочий ПК файл вида <button class="cmd-chip" type="button" title="Копировать имя файла">ds-slim2_20261225.dss</button></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <details class="expected standalone">
+          <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+          <div class="expected-body">
+            <strong>Pass-критерии:</strong> на ваш рабочий компьютер скачался файл с расширением <code>.dss</code> (размером ~100–500 КБ). На вкладке <strong>Информационный центр → Общие</strong> зафиксированы текущая модель (<code>DS416slim</code>) и прошивка (<code>DSM 7.1.1-42962 Update 9</code>).
+          </div>
+        </details>
+      </section>
+
+      <!-- ШАГ 2 -->
+      <section class="step" data-step-id="p-new">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">2</span>Сценарий «Чистый старт»: настройка NAS как нового (опционально)</div>
+          <span class="env-tag">Новый NAS · 2 мин</span>
+        </div>
+        <div class="note">Если у вас <strong>не было старого NAS</strong> или вы хотите развернуть систему <strong>с чистого листа</strong> без переноса старых настроек:</div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Что делать при настройке с нуля:</strong>
+              <ul>
+                <li><strong>Шаг 1 полностью пропускается</strong> — файл резервной копии <code>.dss</code> вам не нужен</li>
+                <li>В блоке <strong>«Параметры NAS»</strong> сверху выберите актуальную версию <strong>DSM 7.2</strong> <em>(или оставьте 7.1.1)</em> и модель <strong><span data-cfg="model">DS920+</span></strong> (или <strong>SA6400</strong>)</li>
+                <li>На этапе 4 (вкладка <strong>«4. DSM»</strong>) вы создадите новую учётную запись администратора и чистое хранилище</li>
+                <li>На этапе 5 (вкладка <strong>«5. 24/7»</strong>) <strong>Шаг 2 (миграция со старого NAS)</strong> также пропускается — сразу создаются новые общие папки в <strong>Панель управления → Общая папка</strong></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <details class="expected standalone">
+          <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+          <div class="expected-body">
+            <strong>Pass-критерии:</strong> вы определились со сценарием «с нуля», проверили параметры будущего сервера наверху страницы и переходите к подготовке комплектующих ПК (Шаг 3).
+          </div>
+        </details>
+      </section>
+
+      <!-- ШАГ 3 -->
+      <section class="step" data-step-id="p-2">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">3</span>Защита данных и ревизия комплектующих ПК</div>
+          <span class="env-tag">Дома · 5 мин</span>
+        </div>
+        <div class="callout">
+          <strong>Критично:</strong> при инициализации Synology DSM <strong>полностью форматирует</strong> подключённый накопитель (<span data-cfg="disk">1 ТБ</span>) и создаёт на нём системные разделы. Обязательно отключите ваш SSD с Windows до начала работы и освободите диск <span data-cfg="disk">1 ТБ</span>!
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Универсальный комплект для любого x86_64 ПК:</strong>
+              <ul>
+                <li><strong>USB-флешка (2–32 ГБ):</strong> брендовая (SanDisk, Kingston, Samsung) — постоянно стоит в заднем порту платы для загрузки DSM</li>
+                <li><strong>Кабель Ethernet (витая пара):</strong> прямое подключение к роутеру <em>(встроенный Wi-Fi в DSM не работает)</em></li>
+                <li><strong>Монитор и клавиатура:</strong> нужны только один раз на этапах 2 и 3, после чего дискретная видеокарта (если нет встроенной графики) снимается</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <details class="expected standalone">
+          <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+          <div class="expected-body">
+            <strong>Pass-критерии:</strong> важные файлы с диска <span data-cfg="disk">1 ТБ</span> скопированы в безопасное место; флешка 2–32 ГБ подготовлена; патч-корд Ethernet подведён к месту установки будущего сервера.
+          </div>
+        </details>
+      </section>
+
+      <!-- ШАГ 4 -->
+      <section class="step" data-step-id="p-3">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">4</span>Установка Etcher и скачивание архива Arc Loader</div>
+          <span class="env-tag">macOS / Windows · 10 мин</span>
+        </div>
+        <div class="note">Сначала установите утилиту записи образов <strong>Etcher</strong> на ваш Mac через Homebrew (актуальный пакет ставится в папку <code>/Applications/Etcher.app</code>) либо скачайте версию для Windows:</div>
+        <div class="code-card open">
+          <div class="code-head">
+            <span class="code-label">[ КОМАНДА 1 · УСТАНОВКА ETCHER НА MACOS ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>brew install --cask balenaetcher &amp;&amp; ls -d /Applications/Etcher.app</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка установки Etcher</summary>
+            <div class="expected-body">
+              <strong>Эталонный вывод в терминале macOS:</strong>
+              <pre class="expected-pre">🍺  etcher was successfully installed!
+/Applications/Etcher.app</pre>
+              <strong>Pass-критерии:</strong> в папке <code>/Applications</code> появилось приложение <code>Etcher.app</code> (запускается через Spotlight: <code>Cmd + Space</code> → <code>Etcher</code>).
+            </div>
+          </details>
+        </div>
+
+        <div class="sub-head">Команда 2 · Скачивание архива (вариант для сборок с версией в имени файла, например arc-5.0.16.img.zip):</div>
+        <div class="code-card open">
+          <div class="code-head">
+            <span class="code-label">[ КОМАНДА 2 · СКАЧИВАНИЕ ARC-*.IMG.ZIP (АКТУАЛЬНЫЙ РЕЛИЗ С ВЕРСИЕЙ) ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>cd ~/Downloads &amp;&amp; URL=$(curl -sL https://api.github.com/repos/AuxXxilium/arc/releases/latest | grep -o '"browser_download_url": *"[^"]*arc-[^"]*\.img\.zip"' | head -n 1 | cut -d '"' -f 4) &amp;&amp; [ -n "$URL" ] &amp;&amp; echo "Скачиваю: $URL" &amp;&amp; curl -fL --progress-bar "$URL" -o arc.img.zip &amp;&amp; unzip -o arc.img.zip &amp;&amp; ls -lh arc*.img*</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка скачивания (arc-*.img.zip)</summary>
+            <div class="expected-body">
+              <strong>Эталонный вывод в терминале macOS:</strong>
+              <pre class="expected-pre">Скачиваю: https://github.com/AuxXxilium/arc/releases/download/5.0.16/arc-5.0.16.img.zip
+######################################################################## 100.0%
+Archive:  arc.img.zip
+  inflating: arc-5.0.16.img
+-rw-r--r--  1 admin  staff   1.0G Dec 25 18:20 arc-5.0.16.img
+-rw-r--r--  1 admin  staff   165M Dec 25 18:20 arc.img.zip</pre>
+              <strong>Pass-критерии:</strong> прогресс-бар дошёл до <code>100.0%</code>, и в папке <code>~/Downloads</code> появился распакованный образ <code>arc-5.0.16.img</code> (или с номером текущего релиза) размером ~1 ГБ.
+            </div>
+          </details>
+        </div>
+
+        <div class="sub-head">Команда 3 · Альтернативная команда (если в релизе GitHub архив назван без номера версии: arc.img.zip):</div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ КОМАНДА 3 · СКАЧИВАНИЕ ARC.IMG.ZIP (БЕЗ НОМЕРА ВЕРСИИ В ИМЕНИ) ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>cd ~/Downloads &amp;&amp; URL=$(curl -sL https://api.github.com/repos/AuxXxilium/arc/releases/latest | grep -o '"browser_download_url": *"[^"]*arc\.img\.zip"' | head -n 1 | cut -d '"' -f 4) &amp;&amp; echo "Скачиваю: $URL" &amp;&amp; curl -fL --progress-bar "$URL" -o arc.img.zip &amp;&amp; unzip -o arc.img.zip &amp;&amp; ls -lh arc.img*</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка скачивания (arc.img.zip)</summary>
+            <div class="expected-body">
+              <strong>Эталонный вывод в терминале macOS:</strong>
+              <pre class="expected-pre">Скачиваю: https://github.com/AuxXxilium/arc/releases/download/26.x.x/arc.img.zip
+######################################################################## 100.0%
+Archive:  arc.img.zip
+  inflating: arc.img
+-rw-r--r--  1 admin  staff   1.0G Dec 25 18:15 arc.img
+-rw-r--r--  1 admin  staff   165M Dec 25 18:15 arc.img.zip</pre>
+              <strong>Pass-критерии:</strong> используется, если автор релиза выложил файл строго под именем <code>arc.img.zip</code> без номера версии.
+            </div>
+          </details>
+        </div>
+
+        <div class="sub-head">Прямые ссылки для скачивания через браузер (для macOS и Windows):</div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Официальные источники загрузки:</strong>
+              <ul>
+                <li><strong>GitHub Releases (основной репозиторий Arc Loader):</strong>
+                  <a class="ext-link" href="https://github.com/AuxXxilium/arc/releases/latest" target="_blank" rel="noopener noreferrer">
+                    <span>github.com/AuxXxilium/arc/releases/latest</span>
+                    <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  </a>
+                  <em>→ в блоке Assets скачать архив <code>arc-*.img.zip</code></em>
+                </li>
+                <li><strong>Официальный сайт и документация Arc Loader (зеркало/вики):</strong>
+                  <a class="ext-link" href="https://auxxxilium.tech/redpill/" target="_blank" rel="noopener noreferrer">
+                    <span>auxxxilium.tech/redpill</span>
+                    <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  </a>
+                </li>
+                <li><strong>Прямая загрузка Etcher (для macOS и Windows):</strong>
+                  <a class="ext-link" href="https://etcher.balena.io/#download-etcher" target="_blank" rel="noopener noreferrer">
+                    <span>etcher.balena.io</span>
+                    <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  </a>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="info-box">
+          <div class="info-box-title">В какой формат форматировать флешку (если записываете с macOS или Windows):</div>
+          <p><strong>Главное правило:</strong> при записи образа <code>arc-*.img</code> через <strong>Etcher</strong> или <strong>Rufus</strong> предварительно форматировать флешку <strong>вообще НЕ обязательно</strong> — программы перезаписывают её поблочно и сами создают внутри разделы <code>FAT32</code> + Linux. Форматировать вручную нужно только если раньше на флешке стоял macOS (<code>APFS</code>) или программа выдаёт ошибку записи:</p>
+          <div class="os-grid">
+            <div class="os-card">
+              <div class="os-card-hd">Если записываете с macOS (Дисковая утилита):</div>
+              <ul>
+                <li>Нажать сверху слева: <strong>Вид → Показать все устройства</strong> и выбрать сам физический диск флешки</li>
+                <li>Нажать <strong>Стереть</strong> → Формат: <code>MS-DOS (FAT)</code> <em>(это и есть FAT32)</em></li>
+                <li>Схема разделов: <code>Главная загрузочная запись</code> <em>(MBR)</em></li>
+              </ul>
+            </div>
+            <div class="os-card">
+              <div class="os-card-hd">Если записываете с Windows (Проводник / Rufus):</div>
+              <ul>
+                <li>В Проводнике: ПКМ по флешке → <strong>Форматировать</strong></li>
+                <li>Файловая система: <code>FAT32</code> <em>(по умолчанию)</em></li>
+                <li>Размер кластера: <code>Стандартный размер кластера</code> (в Rufus схема: <code>MBR</code>)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="os-note">
+            <strong>После записи образа ничего больше не форматируйте!</strong> Если macOS или Windows покажет окно <em>«Диск нечитаем / Чтобы использовать диск, его нужно отформатировать»</em> — нажмите <strong>Отмена / Пропустить (Ignore)</strong>.
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ ОПЦИОНАЛЬНО · ОЧИСТКА ФЛЕШКИ В FAT32 + MBR ЧЕРЕЗ ТЕРМИНАЛ MACOS ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre># 1. Посмотреть номер диска флешки (например, disk2 — сверьте по объёму!):
+diskutil list external
+
+# 2. Отформатировать в MS-DOS (FAT32) со схемой MBR (замените diskX на свой номер!):
+diskutil eraseDisk FAT32 ARCLOADER MBRFormat /dev/diskX</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка форматирования</summary>
+            <div class="expected-body">
+              <strong>Эталонный вывод в терминале macOS:</strong>
+              <pre class="expected-pre">Started erase on disk2
+Unmounting disk
+Creating the partition map
+Waiting for partitions to activate
+Formatting disk2s1 as MS-DOS (FAT32) with name ARCLOADER
+Finished erase on disk2</pre>
+              <strong>Pass-критерии:</strong> флешка отформатирована в <code>FAT32</code> со схемой <code>MBR</code>, и <strong>Etcher</strong> запишет на неё образ <code>arc-*.img</code> без ошибок прав доступа.
+            </div>
+          </details>
+        </div>
+
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Запись образа на USB-флешку в Etcher (macOS и Windows одинаково):</strong>
+              <ul>
+                <li>Если скачивали через браузер: распаковать <button class="cmd-chip" type="button" title="Копировать имя файла">arc-*.img.zip</button> → получить файл <button class="cmd-chip" type="button" title="Копировать имя файла">arc-*.img</button></li>
+                <li>Открыть <strong>Etcher</strong> → <strong>Flash from file</strong> (выбрать распакованный <code>.img</code>) → <strong>Select target</strong> (ваша USB-флешка) → <strong>Flash!</strong></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ ПРОВЕРКА СТРУКТУРЫ ФЛЕШКИ ПОСЛЕ ЗАПИСИ ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>USB Drive (Arc Loader)
+├── Partition 1: ARC1 (FAT32 / Bootloader UEFI)
+├── Partition 2: ARC2 (Linux Kernel &amp; Ramdisk)
+└── Partition 3: ARC3 (Configs &amp; Addons)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> Etcher завершил запись и верификацию со статусом <code>Flash Complete!</code>. Если macOS или Windows предложит отформатировать/инициализировать флешку после записи — нажмите <strong>Отмена / Пропустить (Ignore)</strong>!
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="next-tab-wrap">
+        <button class="next-tab-btn" type="button" data-next-tab="tab-bios">
+          <span>Перейти ко 2-й вкладке: Железо и BIOS MSI</span>
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- ВКЛАДКА 2: ПЕРЕСБОРКА ДИСКОВ И НАСТРОЙКА BIOS MSI                 -->
+    <!-- ================================================================= -->
+    <main id="tab-bios" class="steps tab-panel">
+      <div class="summary-bar">
+        <strong>Этап 2 — Физическая подготовка системного блока и настройка BIOS материнской платы MSI X470 (MS-7B79).</strong>
+        Главная задача — научить плату стартовать без видеокарты (Headless), автоматически включаться после сбоя сети и загружать Arc Loader по UEFI.
+      </div>
+
+      <!-- ШАГ 1 -->
+      <section class="step open" data-step-id="b-1">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">1</span>Перекоммутация накопителей внутри корпуса</div>
+          <span class="env-tag">ПК обесточен · 5 мин</span>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Порядок действий внутри системного блока:</strong>
+              <ul>
+                <li>Выключить компьютер и вынуть кабель питания 220 В из блока питания</li>
+                <li>Отсоединить кабель питания SATA и шлейф данных от системного <strong>SSD 119 ГБ с Windows 11</strong> <em>(оставить его отключённым внутри корпуса или убрать на хранение)</em></li>
+                <li>Подключить чистый диск <strong><span data-cfg="disk">1 ТБ</span></strong> к первому порту <code>SATA1</code> (или в слот M.2)</li>
+                <li>Видеокарту <strong>GTX 1080 Ti</strong> пока оставить в слоте PCIe — она нужна для вывода картинки при настройке BIOS</li>
+                <li>Вставить флешку <strong>Arc Loader</strong> в задний порт USB 2.0/3.0 материнской платы и подключить кабель <strong>Ethernet</strong></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <details class="expected standalone">
+          <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+          <div class="expected-body">
+            <strong>Pass-критерии:</strong> к материнской плате подключён <strong>только один</strong> накопитель (<span data-cfg="disk">1 ТБ</span>), SSD 119 ГБ полностью отсоединён, монитор подключён к видеовыходу GTX 1080 Ti.
+          </div>
+        </details>
+      </section>
+
+      <!-- ШАГ 2 -->
+      <section class="step" data-step-id="b-2">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">2</span>Универсальная настройка UEFI BIOS (пример: MSI MS-7B79)</div>
+          <span class="env-tag">UEFI BIOS · 5 мин</span>
+        </div>
+        <div class="note">Включите ПК, войдите в BIOS (<button class="cmd-chip" type="button" title="Копировать">Delete</button> или <button class="cmd-chip" type="button" title="Копировать">F2</button>) и откройте расширенный режим (<button class="cmd-chip" type="button" title="Копировать">F7</button> на MSI/ASUS). Названия пунктов на других платах (ASUS, Gigabyte, ASRock) аналогичны по смыслу:</div>
+        <div class="code-card open">
+          <div class="code-head">
+            <span class="code-label">[ УНИВЕРСАЛЬНЫЕ НАСТРОЙКИ BIOS ДЛЯ СЕРВЕРА 24/7 ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>1. Старт без видеокарты (Headless Mode):
+   MSI: Settings → Advanced → Integrated Peripherals → VGA Detection: [Ignore]
+   Аналоги (ASUS/Gigabyte/ASRock): Boot → Wait for 'F1' If Error: [Disabled]
+
+2. Автозапуск после пропадания электричества:
+   MSI: Settings → Advanced → Power Management Setup → Restore after AC Power Loss: [Power On]
+   Аналоги: APM Configuration → Restore AC Power Loss: [Power On / Last State]
+
+3. Энергосбережение процессора в простое:
+   MSI: OC → Advanced CPU Configuration → Global C-state Control: [Enabled]
+
+4. Приоритет загрузки с USB-флешки:
+   Boot → Boot Option #1: [UEFI USB Key: Arc Loader]
+   Нажать F10 → Yes (Save configuration and exit)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> после нажатия <code>F10</code> компьютер перезагружается, не ищет Windows, а на экране монитора появляется сине-серое консольное меню конфигурации <strong>Arc Loader</strong>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="next-tab-wrap">
+        <button class="next-tab-btn" type="button" data-next-tab="tab-arc">
+          <span>Перейти к 3-й вкладке: Сборка Arc Loader</span>
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- ВКЛАДКА 3: КОНФИГУРАЦИЯ И СБОРКА ЗАГРУЗЧИКА ARC LOADER            -->
+    <!-- ================================================================= -->
+    <main id="tab-arc" class="steps tab-panel">
+      <div class="summary-bar">
+        <strong>Этап 3 — Сборка ядра загрузчика под профиль <span data-cfg="model">DS920+</span> (полная совместимость со средой DS416slim на DSM <span data-cfg="ver">7.1.1</span>).</strong>
+        Если вы переносите конфигурацию с <strong>DS416slim (DSM 7.1.1-42962 Update 9)</strong>, выберите версию <strong>7.1.1</strong> (для 100% совпадения сборки) или <strong>7.2</strong> (для самой актуальной ветки DSM).
+      </div>
+
+      <!-- ШАГ 1 -->
+      <section class="step open" data-step-id="a-1">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">1</span>Выбор модели и версии DSM в меню Arc Loader</div>
+          <span class="env-tag">Консоль сервера · 5 мин</span>
+        </div>
+        <div class="note">Перемещение в меню выполняется стрелками <code>↑ / ↓</code>, выбор — клавишей <code>Enter</code>. При предложении обновить сам Arc Loader по сети — соглашайтесь:</div>
+        <div class="code-card open">
+          <div class="code-head">
+            <span class="code-label">[ АЛГОРИТМ В МЕНЮ ARC LOADER ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>1. Choose a Model   → выбрать "<span data-cfg="model">DS920+</span>" (для миграции с DS416slim выбрать DS920+ — 4-дисковый x86_64 аналог)
+2. Choose a Version → выбрать "<span data-cfg="ver">7.1.1</span>" (как на DS416slim) или "7.2" (новейшая)
+3. Addons (опц.)    → оставить стандартный набор (nvme, acpid, powersched уже включены)
+4. Build the Loader → дождаться 100% сборки ядра и патчей
+5. Boot the Loader  → запустить эмуляцию Synology DSM</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка экрана загрузки</summary>
+            <div class="expected-body">
+              <strong>Эталонный вывод на мониторе сервера после Boot the Loader:</strong>
+              <pre class="expected-pre">Arc Loader: Model <span data-cfg="model">DS920+</span> (DSM <span data-cfg="ver">7.1.1</span>) ready.
+Network interface eth0: UP (1000Mbps Full Duplex)
+Access http://<span data-cfg="ip">192.168.1.50</span>:5000</pre>
+              <strong>Pass-критерии:</strong> сервер получил IP-адрес от вашего роутера и вывел приглашение <code>Access http://... :5000</code>. Запишите этот IP-адрес и впишите его в блок «Параметры NAS» наверху страницы.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="next-tab-wrap">
+        <button class="next-tab-btn" type="button" data-next-tab="tab-dsm">
+          <span>Перейти к 4-й вкладке: Установка DSM и снятие GPU</span>
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- ВКЛАДКА 4: УСТАНОВКА DSM И ДЕМОНТАЖ GTX 1080 TI                   -->
+    <!-- ================================================================= -->
+    <main id="tab-dsm" class="steps tab-panel">
+      <div class="summary-bar">
+        <strong>Этап 4 — Развёртывание Synology DSM <span data-cfg="ver">7.1.1</span> по сети и демонтаж видеокарты GTX 1080 Ti.</strong>
+        После этого этапа системный блок превращается в автономный бесшумный сервер без монитора и клавиатуры.
+      </div>
+
+      <!-- ШАГ 1 -->
+      <section class="step open" data-step-id="d-1">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">1</span>Установка операционной системы DSM через браузер</div>
+          <span class="env-tag">Рабочий ПК / Телефон · 10 мин</span>
+        </div>
+        <div class="note">Откройте браузер на любом устройстве в вашей домашней сети и перейдите по адресу сервера: <button class="cmd-chip" type="button" title="Копировать адрес">http://<span data-cfg="ip">192.168.1.50</span>:5000</button> (резервный поиск: <a class="ext-link" href="http://finds.synology.com" target="_blank" rel="noopener noreferrer"><span>finds.synology.com</span><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>).</div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Мастер установки Web Assistant:</strong>
+              <ul>
+                <li>Нажать <strong>Установить</strong> → выбрать <strong>Автоматически загрузить последнюю версию DSM</strong> <em>(или скачать файл <code>.pat</code> для <span data-cfg="model">DS920+</span> вручную с <a class="ext-link" href="https://archive.synology.com/download/Os/DSM" target="_blank" rel="noopener noreferrer"><span>archive.synology.com/download/Os/DSM</span><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>)</em></li>
+                <li>Поставить галочку подтверждения, что все данные на диске <strong><span data-cfg="disk">1 ТБ</span></strong> будут удалены → <strong>Продолжить</strong></li>
+                <li>Дождаться окончания установки и обратного отсчёта перезагрузки (~5–8 минут; флешку Arc Loader не вынимать!)</li>
+                <li>Задать имя сервера <button class="cmd-chip" type="button" title="Копировать имя"><span data-cfg="host">HomeNAS</span></button>, создать логин и сложный пароль администратора</li>
+                <li>На экране обновлений DSM выбрать <strong>Уведомлять о наличии обновлений, но позволять мне решать, устанавливать ли их</strong> <em>(критично для стабильной работы загрузчика!)</em></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <details class="expected standalone">
+          <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+          <div class="expected-body">
+            <strong>Pass-критерии:</strong> в браузере открывается знакомый рабочий стол <strong>Synology DSM <span data-cfg="ver">7.1.1</span></strong> (как на вашем DS416slim), при повторной перезагрузке система автоматически стартует с флешки без ручного выбора в меню.
+          </div>
+        </details>
+      </section>
+
+      <!-- ШАГ 2 -->
+      <section class="step" data-step-id="d-2">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">2</span>Демонтаж GTX 1080 Ti и перевод в Headless-режим</div>
+          <span class="env-tag">ПК обесточен · 5 мин</span>
+        </div>
+        <div class="callout">
+          <strong>Зачем снимать GTX 1080 Ti:</strong> Synology DSM не использует видеокарты NVIDIA для транскодирования и не имеет драйверов под них. Снятие карты снизит потребление в простое на 15–25 Вт, уберёт лишний нагрев и шум вентиляторов.
+        </div>
+        <div class="code-card open">
+          <div class="code-head">
+            <span class="code-label">[ ПРОЦЕДУРА БЕЗОПАСНОГО ДЕМОНТАЖА GPU ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>1. В веб-интерфейсе DSM: Иконка человечка (справа вверху) → Выключение → Да
+2. Дождаться полной остановки кулеров и вынуть шнур 220 В из БП
+3. Отстегнуть кабели питания 8-pin от GTX 1080 Ti, открутить планку и извлечь карту из PCIe
+4. Отключить монитор, клавиатуру и мышь (оставить только 220 В, Ethernet и флешку Arc Loader)
+5. Подключить 220 В и нажать кнопку Power на корпусе</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка Headless-режима</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> системный блок запускается без видеокарты (благодаря настройке <code>VGA Detection: Ignore</code> в BIOS MSI), а через <strong>60–90 секунд</strong> веб-интерфейс DSM снова открывается в браузере по адресу <code>http://<span data-cfg="ip">192.168.1.50</span>:5000</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="next-tab-wrap">
+        <button class="next-tab-btn" type="button" data-next-tab="tab-tune">
+          <span>Перейти к 5-й вкладке: Оптимизация 24/7</span>
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- ВКЛАДКА 5: ОПТИМИЗАЦИЯ ХРАНИЛИЩА, ШУМА И ПИТАНИЯ 24/7              -->
+    <!-- ================================================================= -->
+    <main id="tab-tune" class="steps tab-panel">
+      <div class="summary-bar">
+        <strong>Этап 5 — Финальная оптимизация хранилища <span data-cfg="pool">Btrfs</span>, перенос настроек и данных со старого NAS и настройка работы 24/7.</strong>
+        После этих шагов сервер полностью готов к автономной круглосуточной работе.
+      </div>
+
+      <!-- ШАГ 1 -->
+      <section class="step open" data-step-id="t-1">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">1</span>Создание пула хранения и тома <span data-cfg="pool">Btrfs</span> на диск <span data-cfg="disk">1 ТБ</span></div>
+          <span class="env-tag">Диспетчер хранения · 5 мин</span>
+        </div>
+        <div class="code-card open">
+          <div class="code-head">
+            <span class="code-label">[ МАРШРУТ В ДИСПЕТЧЕРЕ ХРАНЕНИЯ DSM ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>Главное меню (слева вверху) → Диспетчер хранения → Хранилище → Создать сейчас:
+1. Тип RAID: Basic (для одного диска 1 ТБ) или SHR (если позже добавите 2-й диск для зеркала)
+2. Выбор диска: отметить накопитель <span data-cfg="disk">1 ТБ</span> → Проверка диска: Пропустить (если диск исправен)
+3. Размер тома: Максимум (~931 ГБ)
+4. Файловая система: <span data-cfg="pool">Btrfs</span> (рекомендуется для снимков Snapshot и защиты данных) → Применить</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> в разделе <strong>Диспетчер хранения → Хранилище</strong> отображаются <code>Пул хранения 1</code> и <code>Том 1 (<span data-cfg="pool">Btrfs</span>)</code> со статусом <strong>Нормально</strong> (зелёный индикатор).
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ШАГ 2 -->
+      <section class="step" data-step-id="t-2">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">2</span>Перенос настроек (.dss) и данных со старого DS416slim (опционально)</div>
+          <span class="env-tag">Миграция · 10–30 мин</span>
+        </div>
+        <div class="note">Если вы переезжаете с <strong>ds-slim2 (DS416slim)</strong>, восстановите конфигурацию и скопируйте файлы напрямую по локальной сети без участия рабочего компьютера:</div>
+        <div class="code-card open">
+          <div class="code-head">
+            <span class="code-label">[ ВОССТАНОВЛЕНИЕ КОНФИГУРАЦИИ И ПЕРЕНОС ПАПОК ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>1. Восстановление пользователей, прав и структуры общих папок:
+   Панель управления → Обновление и восстановление → Резервирование конфигурации →
+   Восстановить конфигурацию → выбрать файл .dss → отметить [Пользователи, Группы, Общие папки]
+
+2. Прямое копирование файлов со старого NAS по сети (Remote Folder):
+   File Station → Инструменты → Подключить удаленную папку → Общая папка CIFS →
+   Папка: \\<span data-cfg="srcIp">192.168.1.40</span>\Имя_Папки (ввести логин/пароль от ds-slim2) →
+   Скопировать файлы из примонтированной папки в локальные папки нового NAS</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка миграции</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> все учётные записи, права доступа и общие папки со старого <code>ds-slim2</code> появились на новом сервере, а данные скопировались на гигабитной скорости (~100–112 МБ/с) напрямую между двумя NAS.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ШАГ 3 -->
+      <section class="step" data-step-id="t-3">
+        <div class="step-head">
+          <div class="step-title"><span class="num" title="Отметить шаг выполненным">3</span>Тихий режим, парковка дисков и статический IP-адрес</div>
+          <span class="env-tag">Панель управления · 5 мин</span>
+        </div>
+        <div class="code-card open">
+          <div class="code-head">
+            <span class="code-label">[ ЧЕК-ЛИСТ ПАРАМЕТРОВ ПАНЕЛИ УПРАВЛЕНИЯ DSM ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>1. Сон дисков в простое:
+   Панель управления → Оборудование и питание → Спящий режим жесткого диска → [20 минут]
+
+2. Минимальный шум вентиляторов:
+   Панель управления → Оборудование и питание → Общие → Режим скорости вентилятора → [Тихий режим]
+
+3. Автовключение после сбоя питания (дубль настройки BIOS):
+   Панель управления → Оборудование и питание → Общие → [v] Автоматически перезапускать после сбоя питания
+
+4. Постоянный IP-адрес сервера:
+   Панель управления → Сеть → Сетевой интерфейс → LAN 1 → Изменить →
+   Использовать конфигурацию вручную: IP <span data-cfg="ip">192.168.1.50</span> | Маска 255.255.255.0 | Шлюз 192.168.1.1</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка готовности сервера</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> сервер доступен по постоянному адресу <code>http://<span data-cfg="ip">192.168.1.50</span>:5000</code>, сетевые папки открываются по SMB (<code>\\<span data-cfg="ip">192.168.1.50</span></code>), при отсутствии обращений более 20 минут диск уходит в сон, а корпус работает практически бесшумно.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="next-tab-wrap">
+        <button class="next-tab-btn" type="button" data-next-tab="tab-prep">
+          <span>↺ Вернуться к 1-й вкладке: Подготовка</span>
+        </button>
+      </div>
+    </main>
+
+    <div class="footer-hint">Подсказка: клик по цифре шага отмечает его выполненным, а выбранная тема и параметры сохраняются в браузере.</div>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+
+    const icons = {
+      sun: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>',
+      copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>',
+      check: '<polyline points="20 6 9 17 4 12"></polyline>'
+    };
+
+    /* Переключение и сохранение светлой/тёмной темы */
+    function applyTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      try { localStorage.setItem('nas_kit_theme', theme); } catch (e) {}
+      const nextLabel = theme === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+      themeIcon.innerHTML = theme === 'dark' ? icons.sun : icons.moon;
+      toggleBtn.title = nextLabel;
+      toggleBtn.setAttribute('aria-label', nextLabel);
+    }
+
+    let savedTheme = 'light';
+    try { savedTheme = localStorage.getItem('nas_kit_theme') || 'light'; } catch (e) {}
+    applyTheme(savedTheme);
+
+    toggleBtn.addEventListener('click', () => {
+      applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    /* Универсальное копирование с fallback для iframe-песочницы */
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+    }
+
+    /* Инициализация блоков кода с кнопкой копирования и счётчиком строк */
+    document.querySelectorAll('.code-card').forEach(card => {
+      const head = card.querySelector('.code-head');
+      const btn = card.querySelector('.copy-btn');
+      const pre = card.querySelector('pre');
+      if (!head || !btn || !pre) return;
+
+      btn.innerHTML = `<svg viewBox="0 0 24 24">${icons.copy}</svg>`;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(pre.textContent);
+        btn.classList.add('copied');
+        btn.innerHTML = `<svg viewBox="0 0 24 24">${icons.check}</svg>`;
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = `<svg viewBox="0 0 24 24">${icons.copy}</svg>`;
+        }, 1600);
+      });
+
+      const act = document.createElement('div');
+      act.className = 'code-actions';
+      const tgl = document.createElement('button');
+      tgl.type = 'button';
+      tgl.className = 'code-toggle';
+      const isInitiallyOpen = card.classList.contains('open');
+      tgl.setAttribute('aria-expanded', String(isInitiallyOpen));
+      tgl.title = isInitiallyOpen ? 'Свернуть блок' : 'Развернуть блок';
+      const cnt = document.createElement('span');
+      tgl.appendChild(cnt);
+      tgl.insertAdjacentHTML(
+        'beforeend',
+        '<svg class="code-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>'
+      );
+      act.appendChild(btn);
+      act.appendChild(tgl);
+      head.appendChild(act);
+
+      const syncCnt = () => {
+        const tx = pre.textContent.replace(/\n+$/, '');
+        const n = tx ? tx.split('\n').length : 0;
+        cnt.textContent = `${n} стр.`;
+      };
+      syncCnt();
+      new MutationObserver(syncCnt).observe(pre, { childList: true, characterData: true, subtree: true });
+
+      head.addEventListener('click', () => {
+        const op = card.classList.toggle('open');
+        tgl.setAttribute('aria-expanded', String(op));
+        tgl.title = op ? 'Свернуть блок' : 'Развернуть блок';
+      });
+    });
+
+    /* Интерактивные чипы быстрого копирования внутри текста */
+    document.querySelectorAll('.cmd-chip').forEach(chip => {
+      const span = document.createElement('span');
+      span.innerHTML = chip.innerHTML;
+      chip.innerHTML = '';
+      chip.appendChild(span);
+      chip.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24">${icons.copy}</svg>`);
+      chip.addEventListener('click', () => {
+        copyText(span.textContent.trim());
+        chip.classList.add('copied');
+        chip.querySelector('svg').innerHTML = icons.check;
+        setTimeout(() => {
+          chip.classList.remove('copied');
+          chip.querySelector('svg').innerHTML = icons.copy;
+        }, 1600);
+      });
+    });
+
+    /* Переключение верхних вкладок */
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    function activateTab(tabId) {
+      tabBtns.forEach(b => {
+        const active = b.dataset.tab === tabId;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      tabPanels.forEach(p => p.classList.toggle('active', p.id === tabId));
+      try { localStorage.setItem('nas_kit_tab', tabId); } catch (e) {}
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('[data-next-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activateTab(btn.dataset.nextTab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    try {
+      const savedTab = localStorage.getItem('nas_kit_tab');
+      if (savedTab && document.getElementById(savedTab)) activateTab(savedTab);
+    } catch (e) {}
+
+    /* Чек-лист выполнения шагов и мобильный аккордеон */
+    const doneKey = 'nas_kit_done';
+    let doneMap = {};
+    try { doneMap = JSON.parse(localStorage.getItem(doneKey) || '{}'); } catch (e) { doneMap = {}; }
+
+    function renderStepNum(step, isDone) {
+      const numEl = step.querySelector('.num');
+      if (!numEl.dataset.origNum) numEl.dataset.origNum = numEl.textContent.trim();
+      step.classList.toggle('done', isDone);
+      numEl.innerHTML = isDone
+        ? `<svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5">${icons.check}</svg>`
+        : numEl.dataset.origNum;
+    }
+
+    const mobileQuery = window.matchMedia('(max-width: 520px)');
+    document.querySelectorAll('.step').forEach(step => {
+      const head = step.querySelector('.step-head');
+      const numEl = step.querySelector('.num');
+      const stepId = step.dataset.stepId;
+
+      if (stepId && doneMap[stepId]) renderStepNum(step, true);
+
+      numEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!stepId) return;
+        const next = !step.classList.contains('done');
+        renderStepNum(step, next);
+        if (next) doneMap[stepId] = true;
+        else delete doneMap[stepId];
+        try { localStorage.setItem(doneKey, JSON.stringify(doneMap)); } catch (e) {}
+      });
+
+      head.insertAdjacentHTML('beforeend', '<svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>');
+      head.addEventListener('click', () => {
+        if (!mobileQuery.matches) return;
+        const wasOpen = step.classList.contains('open');
+        step.closest('.tab-panel').querySelectorAll('.step.open').forEach(s => s.classList.remove('open'));
+        if (!wasOpen) step.classList.add('open');
+      });
+    });
+
+    /* Движок параметров NAS и live-топологии */
+    const cfgKey = 'nas_kit_cfg';
+    const cfgDef = {
+      model: 'DS920+',
+      ver: '7.1.1',
+      srcIp: '192.168.1.40',
+      ip: '192.168.1.50',
+      disk: '1 ТБ',
+      host: 'HomeNAS',
+      pool: 'Btrfs'
+    };
+
+    const $ = id => document.getElementById(id);
+    const cfgEls = {
+      model: $('cfgModel'),
+      ver: $('cfgVer'),
+      srcIp: $('cfgSrcIp'),
+      ip: $('cfgIp'),
+      disk: $('cfgDisk'),
+      host: $('cfgHost'),
+      pool: $('cfgPool'),
+      badge: $('cfgBadge'),
+      sumPath: $('cfgSumPath'),
+      sumMeta: $('cfgSumMeta'),
+      tree: $('cfgTree'),
+      reset: $('cfgReset')
+    };
+
+    function renderCfg(c, sync = false) {
+      const n = {
+        model: ['DS920+', 'DS416slim', 'SA6400', 'DS918+'].includes(c.model) ? c.model : cfgDef.model,
+        ver: String(c.ver || '').trim() || cfgDef.ver,
+        srcIp: String(c.srcIp || '').trim() || cfgDef.srcIp,
+        ip: String(c.ip || '').trim() || cfgDef.ip,
+        disk: String(c.disk || '').trim() || cfgDef.disk,
+        host: String(c.host || '').trim() || cfgDef.host,
+        pool: ['Btrfs', 'ext4'].includes(c.pool) ? c.pool : cfgDef.pool
+      };
+
+      if (sync) {
+        cfgEls.model.value = n.model;
+        cfgEls.ver.value = n.ver;
+        cfgEls.srcIp.value = n.srcIp;
+        cfgEls.ip.value = n.ip;
+        cfgEls.disk.value = n.disk;
+        cfgEls.host.value = n.host;
+        cfgEls.pool.value = n.pool;
+      }
+
+      const loaderProfile = n.model === 'DS416slim' ? 'DS920+ (эмуляция DS416slim)' : n.model;
+      cfgEls.badge.textContent = n.model;
+      cfgEls.sumPath.textContent = `http://${n.ip}:5000`;
+      cfgEls.sumMeta.textContent = `· DSM ${n.ver} · Диск ${n.disk}`;
+
+      cfgEls.tree.textContent = [
+        `${n.host} [x86_64 ПК · Без GPU · 24/7]`,
+        `├── USB Rear  → Arc Loader (${loaderProfile})`,
+        `├── SATA / M2 → Диск ${n.disk} (Пул 1 · ${n.pool})`,
+        `├── Network   → Ethernet LAN (${n.ip})`,
+        `└── OS WebUI  → Synology DSM ${n.ver} (Миграция с DS416slim · ${n.srcIp})`
+      ].join('\n');
+
+      document.querySelectorAll('[data-cfg]').forEach(el => {
+        const k = el.dataset.cfg;
+        if (k in n) el.textContent = n[k];
+      });
+
+      document.title = `NAS Kit — ${n.host} (${n.model} · DSM ${n.ver})`;
+      try { localStorage.setItem(cfgKey, JSON.stringify(n)); } catch (e) {}
+    }
+
+    const readForm = () => ({
+      model: cfgEls.model.value,
+      ver: cfgEls.ver.value,
+      srcIp: cfgEls.srcIp.value,
+      ip: cfgEls.ip.value,
+      disk: cfgEls.disk.value,
+      host: cfgEls.host.value,
+      pool: cfgEls.pool.value
+    });
+
+    let initCfg = { ...cfgDef };
+    try {
+      const sv = JSON.parse(localStorage.getItem(cfgKey) || 'null');
+      if (sv && typeof sv === 'object') initCfg = { ...cfgDef, ...sv };
+    } catch (e) {}
+
+    [cfgEls.model, cfgEls.pool].forEach(el => el.addEventListener('change', () => renderCfg(readForm())));
+    [cfgEls.ver, cfgEls.srcIp, cfgEls.ip, cfgEls.disk, cfgEls.host].forEach(el => el.addEventListener('input', () => renderCfg(readForm())));
+    cfgEls.reset.addEventListener('click', () => renderCfg(cfgDef, true));
+    renderCfg(initCfg, true);
+  </script>
+</body>
+</html>
