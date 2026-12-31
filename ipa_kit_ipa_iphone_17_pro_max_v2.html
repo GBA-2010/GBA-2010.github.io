@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IPA Kit — Элитный перенос и аудит .ipa → iPhone 17 Pro Max</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-code: #f2f2f5;
+      --text: #1d1d1f;
+      --text-muted: #6e6e73;
+      --border: #d2d2d7;
+      --border-code: #dcdce2;
+      --accent: #0071e3;
+      --badge-bg: #e8f2fc;
+      --badge-text: #0066cc;
+      --ok: #1f883d;
+      --ok-bg: #eaf6ee;
+      --warn-bg: #fff8e6;
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400e;
+      --err-bg: #fef2f2;
+      --err-border: rgba(220, 38, 38, 0.45);
+      --err-text: #991b1b;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      --header-bg: rgba(245, 245, 247, 0.88);
+    }
+
+    [data-theme="dark"] {
+      --bg: #383d46;
+      --surface: #2b303b;
+      --surface-code: #232832;
+      --text: #f1f5f9;
+      --text-muted: #b8c0cc;
+      --border: #4b5262;
+      --border-code: #3d4454;
+      --accent: #60a5fa;
+      --badge-bg: #1e3148;
+      --badge-text: #7cc4fa;
+      --ok: #3fb950;
+      --ok-bg: #193226;
+      --warn-bg: #3b3120;
+      --warn-border: rgba(245, 158, 11, 0.5);
+      --warn-text: #fcd34d;
+      --err-bg: #3f2226;
+      --err-border: rgba(248, 113, 113, 0.5);
+      --err-text: #fca5a5;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      --header-bg: rgba(56, 61, 70, 0.88);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 0 16px 36px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container { max-width: 880px; margin: 0 auto; }
+
+    /* Sticky Frosted Header */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+      margin: 0 -6px 12px; padding: 14px 6px 12px;
+      background: var(--header-bg);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .title-group svg { width: 18px; height: 18px; stroke: var(--accent); fill: none; stroke-width: 1.9; flex-shrink: 0; }
+    .title-group h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+
+    .header-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .theme-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 0; cursor: pointer;
+      box-shadow: var(--shadow); transition: border-color 0.15s ease;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+    .theme-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+    .tabs {
+      display: inline-flex; gap: 3px; background: var(--surface-code);
+      border: 1px solid var(--border); border-radius: 8px; padding: 3px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      background: transparent; color: var(--text-muted); border: 1px solid transparent;
+      border-radius: 6px; padding: 5px 8px; font-size: 11.5px; font-weight: 500;
+      white-space: nowrap; cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab-ico {
+      width: 13px; height: 13px; stroke: currentColor; fill: none;
+      stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--surface); color: var(--text);
+      border-color: rgba(37, 99, 235, 0.45); box-shadow: var(--shadow);
+    }
+
+    /* Always-Visible Quick Path Panel */
+    .quick-path {
+      background: var(--surface);
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      border-radius: 12px; padding: 11px 13px; margin-bottom: 10px;
+      box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 9px;
+    }
+    .qp-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .seg-control {
+      display: inline-flex; gap: 3px; background: var(--surface-code);
+      border: 1px solid var(--border); border-radius: 8px; padding: 3px;
+    }
+    .seg-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: transparent; color: var(--text-muted);
+      border: 1px solid transparent; border-radius: 6px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--surface); color: var(--accent); font-weight: 600;
+      border-color: rgba(37, 99, 235, 0.45); box-shadow: var(--shadow);
+    }
+    .qp-result-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11.5px; color: var(--text-muted); max-width: 100%; min-width: 0;
+    }
+    .qp-result-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; font-weight: 600; color: var(--text);
+      background: var(--surface-code); border: 1px solid var(--border-code);
+      border-radius: 6px; padding: 3px 8px; overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap; max-width: 340px;
+    }
+    .qp-input-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .qp-field-group {
+      flex: 1; min-width: 220px; display: flex; align-items: stretch;
+      border: 1px solid rgba(37, 99, 235, 0.45); border-radius: 8px;
+      overflow: hidden; background: var(--surface-code);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .qp-field-group:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.15);
+    }
+    .qp-prefix {
+      display: inline-flex; align-items: center; padding: 0 9px;
+      background: var(--badge-bg); color: var(--badge-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; font-weight: 600; border-right: 1px solid rgba(37, 99, 235, 0.25);
+      white-space: nowrap; user-select: none;
+    }
+    .qp-prefix.hidden { display: none; }
+    .qp-input {
+      flex: 1; min-width: 0; height: 34px; padding: 0 10px; border: none;
+      background: transparent; color: var(--text); outline: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; font-weight: 500;
+    }
+    .qp-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 34px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-code);
+      color: var(--text); font-size: 12px; font-weight: 500; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0; transition: all 0.15s ease;
+    }
+    .qp-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .qp-btn.copied { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); }
+    .qp-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    /* Variables & Topology Accordion */
+    .cfg-acc {
+      margin-bottom: 14px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .cfg-sum {
+      display: flex; align-items: center; gap: 10px; justify-content: space-between;
+      padding: 8px 12px; cursor: pointer; list-style: none; user-select: none; font-size: 12.5px;
+    }
+    .cfg-sum::-webkit-details-marker { display: none; }
+    .cfg-sum-l { display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap; }
+    .cfg-badge {
+      padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: var(--badge-bg); color: var(--badge-text); flex-shrink: 0;
+    }
+    .cfg-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; font-weight: 600; color: var(--text);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .cfg-meta { font-size: 11.5px; color: var(--text-muted); }
+    .cfg-sum-r {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11.5px; color: var(--accent); font-weight: 500; flex-shrink: 0;
+    }
+    .cfg-chev { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; transition: transform 0.16s ease; }
+    .cfg-acc[open] .cfg-chev { transform: rotate(180deg); }
+    .cfg-body { border-top: 1px solid var(--border); padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .cfg-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 12px; align-items: start; }
+    .cfg-form { display: flex; flex-direction: column; gap: 8px; }
+    .cfg-row, .cfg-dirs { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .cfg-field { display: flex; flex-direction: column; gap: 3px; }
+    .cfg-field.full { grid-column: 1 / -1; }
+    .cfg-field label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+    .cfg-input, .cfg-select {
+      width: 100%; height: 30px; padding: 0 8px; border-radius: 6px;
+      border: 1px solid var(--border-code); background: var(--surface-code);
+      color: var(--text); font-size: 12px; outline: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .cfg-select { font-family: inherit; }
+    .cfg-input:focus, .cfg-select:focus { border-color: var(--accent); }
+    .cfg-reset {
+      align-self: flex-start; height: 27px; padding: 0 10px; border-radius: 6px;
+      border: 1px solid var(--border); background: transparent; color: var(--text-muted);
+      font-size: 11.5px; cursor: pointer;
+    }
+    .cfg-reset:hover { color: var(--text); border-color: var(--accent); }
+    .cfg-tree-box {
+      background: var(--surface-code); border: 1px solid var(--border-code);
+      border-radius: 8px; padding: 10px 12px;
+    }
+    .cfg-tree-hd {
+      font-size: 11px; font-weight: 600; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;
+    }
+    .cfg-tree {
+      margin: 0; font-size: 11.3px; line-height: 1.52; color: var(--text);
+      white-space: pre; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .cfg-warn {
+      display: none; margin-top: 8px; padding: 7px 9px; border-radius: 6px;
+      background: var(--warn-bg); border: 1px solid var(--warn-border);
+      color: var(--warn-text); font-size: 11.5px; line-height: 1.4;
+    }
+    .cfg-warn.show { display: block; }
+
+    /* Main Panels & Summary */
+    .steps { display: flex; flex-direction: column; gap: 12px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: flex; }
+
+    .summary-bar {
+      background: var(--surface); border: 1px solid rgba(37, 99, 235, 0.45);
+      border-radius: 12px; padding: 12px 15px; box-shadow: var(--shadow);
+      font-size: 13px; color: var(--text-muted); line-height: 1.5;
+    }
+    .summary-bar strong { color: var(--text); }
+    .summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin-top: 8px; }
+    .summary-item {
+      background: var(--surface-code); border: 1px solid var(--border-code);
+      border-radius: 8px; padding: 8px 10px; font-size: 12.2px;
+    }
+    .summary-item .tag-title {
+      display: block; font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.03em; color: var(--badge-text); margin-bottom: 3px;
+    }
+
+    /* Interactive Search Builder inside Tab 2 */
+    .search-builder {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: var(--surface-code); border: 1px solid rgba(37, 99, 235, 0.4);
+      border-radius: 9px; padding: 8px 10px; margin: 8px 0;
+    }
+    .search-builder label {
+      font-size: 11.5px; font-weight: 600; color: var(--badge-text); white-space: nowrap;
+    }
+    .search-builder input {
+      flex: 1; min-width: 180px; height: 30px; padding: 0 9px;
+      border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
+      outline: none;
+    }
+    .search-builder input:focus { border-color: var(--accent); }
+
+    /* Progress & Expand/Collapse All Toolbar */
+    .panel-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin: -2px 0;
+    }
+    .progress-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11.5px; font-weight: 600; color: var(--text-muted);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px 10px;
+    }
+    .progress-pill.all-done { color: var(--ok); background: var(--ok-bg); border-color: var(--ok); }
+    .toolbar-btns { display: inline-flex; align-items: center; gap: 6px; }
+    .toggle-all-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--surface); color: var(--accent);
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 4px 9px; font-size: 11.5px; font-weight: 500;
+      cursor: pointer; box-shadow: var(--shadow); transition: all 0.15s ease;
+    }
+    .toggle-all-btn:hover { border-color: var(--accent); background: var(--badge-bg); }
+    .toggle-all-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    /* Step Cards (Collapsible on ALL screens) */
+    .step {
+      background: var(--surface); border: 1px solid rgba(37, 99, 235, 0.45);
+      border-radius: 12px; padding: 13px 16px; box-shadow: var(--shadow);
+      transition: opacity 0.18s ease, border-color 0.18s ease;
+    }
+    .step.done { border-color: rgba(31, 136, 61, 0.55); }
+    .step.done .step-title { color: var(--text-muted); }
+
+    .step-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; cursor: pointer; user-select: none;
+      -webkit-tap-highlight-color: transparent; margin-bottom: 0;
+    }
+    .step.open .step-head { margin-bottom: 10px; }
+    .step > :not(.step-head) { display: none; }
+    .step.open > :not(.step-head) { display: block; }
+
+    .step-title {
+      display: flex; align-items: center; gap: 9px;
+      font-size: 14px; font-weight: 600; flex: 1; min-width: 0;
+    }
+    .step-right { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .step-chevron {
+      display: inline-block; width: 16px; height: 16px; stroke: var(--accent);
+      fill: none; stroke-width: 2.2; flex-shrink: 0; transition: transform 0.18s ease;
+    }
+    .step.open .step-chevron { transform: rotate(90deg); }
+
+    .num {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: var(--badge-bg); color: var(--badge-text);
+      border: 1px solid rgba(37, 99, 235, 0.45); font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; cursor: pointer; user-select: none; transition: all 0.15s ease;
+    }
+    .num:hover { border-color: var(--accent); }
+    .step.done .num { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+
+    .env-tag {
+      font-size: 11px; font-weight: 500; color: var(--text-muted);
+      border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    .note { font-size: 12.8px; color: var(--text-muted); margin-bottom: 6px; line-height: 1.5; }
+    .note strong { color: var(--text); }
+
+    .callout {
+      margin: 8px 0; padding: 9px 12px; border-radius: 8px;
+      font-size: 12.5px; line-height: 1.5;
+      background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text);
+    }
+    .callout.danger { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+    .callout.success { background: var(--ok-bg); border-color: rgba(31, 136, 61, 0.45); color: var(--ok); }
+    .callout strong { color: inherit; }
+
+    /* Styled macOS Window Mockups (Error -20970 & Activity Window) */
+    .mac-dialog {
+      background: #232529; color: #f1f5f9;
+      border: 1px solid #3f434a; border-radius: 12px;
+      padding: 14px 16px; margin: 8px 0 10px;
+      max-width: 390px; box-shadow: 0 8px 22px rgba(0,0,0,0.28);
+      font-size: 12.5px; line-height: 1.45;
+    }
+    .mac-dialog-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .mac-stop-ico {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: #dc2626; color: #fff; font-weight: 800; font-size: 20px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 2px solid #f8fafc; flex-shrink: 0;
+    }
+    .mac-dialog-title { font-weight: 700; font-size: 13.5px; color: #ffffff; }
+    .mac-dialog-body { color: #d1d5db; font-size: 12px; margin-bottom: 10px; }
+    .mac-dialog-btn {
+      width: 100%; text-align: center; background: #0a84ff; color: #ffffff;
+      font-weight: 600; font-size: 12.5px; padding: 5px 0; border-radius: 7px;
+      user-select: none;
+    }
+
+    .mac-activity {
+      background: #1e2024; color: #f1f5f9;
+      border: 1px solid #3d4148; border-radius: 10px;
+      overflow: hidden; margin: 8px 0 10px;
+      max-width: 470px; box-shadow: 0 8px 22px rgba(0,0,0,0.28);
+    }
+    .mac-act-bar {
+      display: flex; align-items: center; gap: 7px;
+      padding: 7px 11px; background: #2a2d33; border-bottom: 1px solid #3b3f47;
+    }
+    .mac-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .mac-dot.r { background: #ff5f56; }
+    .mac-dot.y { background: #ffbd2e; }
+    .mac-dot.g { background: #27c93f; }
+    .mac-act-title { margin-left: 6px; font-size: 12px; font-weight: 600; color: #d1d5db; }
+    .mac-act-body {
+      padding: 12px 14px; display: flex; align-items: center;
+      justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .mac-act-info { min-width: 0; }
+    .mac-act-main { font-size: 13.5px; font-weight: 500; color: #ffffff; }
+    .mac-act-sub { font-size: 11.5px; color: #9ca3af; margin-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .mac-act-prog-wrap { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .mac-act-prog {
+      width: 115px; height: 6px; border-radius: 999px;
+      background: linear-gradient(90deg, #0a84ff 0%, #3b9eff 100%);
+    }
+    .mac-act-x {
+      width: 16px; height: 16px; border-radius: 50%; background: #6b7280;
+      color: #1e2024; font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Code Cards */
+    .code-card {
+      margin-top: 8px; border: 1px solid rgba(37, 99, 235, 0.45);
+      border-radius: 10px; overflow: hidden; background: var(--surface);
+    }
+    .code-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 7px 12px; background: var(--surface-code);
+      border-bottom: 1px solid rgba(37, 99, 235, 0.3); cursor: pointer; user-select: none;
+    }
+    .code-actions { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .code-toggle {
+      display: inline-flex; align-items: center; gap: 4px; background: transparent;
+      color: var(--text-muted); border: none; border-radius: 6px; padding: 3px 6px;
+      font-size: 11px; font-weight: 500; cursor: pointer;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; transition: all 0.15s ease;
+    }
+    .code-toggle:hover { background: rgba(59, 130, 246, 0.12); color: var(--text); }
+    .code-chev { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; transition: transform 0.16s ease; }
+    .code-card.open .code-chev { transform: rotate(180deg); }
+    .code-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+      color: var(--text-muted); text-transform: uppercase;
+    }
+    .code-body { padding: 10px 12px; background: var(--surface); overflow-x: auto; }
+    .code-body pre { line-height: 18px; }
+    .code-card:not(.open) .code-body { overflow: hidden; }
+    .code-card:not(.open) .code-body pre { max-height: 36px; overflow: hidden; }
+    pre {
+      margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; line-height: 1.48; color: var(--text); white-space: pre;
+    }
+
+    .copy-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: transparent; color: var(--accent); border: none;
+      border-radius: 6px; padding: 4px; cursor: pointer; flex-shrink: 0; transition: all 0.15s ease;
+    }
+    .copy-btn:hover { background: rgba(59, 130, 246, 0.12); }
+    .copy-btn.copied { color: var(--ok); }
+    .copy-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+
+    /* Tree Boxes */
+    .tree-box {
+      background: var(--surface-code); border: 1px solid rgba(37, 99, 235, 0.42);
+      border-radius: 8px; padding: 10px 12px; margin-top: 6px;
+      font-size: 13px; line-height: 1.75; color: var(--text-muted);
+    }
+    .tree-box strong {
+      display: inline; color: var(--text); font-weight: 600;
+      background: var(--surface); border: 1px solid rgba(37, 99, 235, 0.35);
+      border-radius: 5px; padding: 1px 6px;
+      box-decoration-break: clone; -webkit-box-decoration-break: clone;
+    }
+    .tree-box code, .note code, .callout code, .summary-bar code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; color: var(--text);
+    }
+    .tree { list-style: none; margin: 0; padding: 0; }
+    .tree ul {
+      list-style: none; margin: 2px 0 2px 8px; padding-left: 16px;
+      border-left: 1px solid rgba(37, 99, 235, 0.75);
+    }
+    .tree li { position: relative; padding: 3px 0; }
+    .tree ul > li::before {
+      content: ""; position: absolute; left: -16px; top: 14px;
+      width: 12px; height: 1px; background: rgba(37, 99, 235, 0.75);
+    }
+    .tree ul > li:last-child::after {
+      content: ""; position: absolute; left: -17px; top: 15px; bottom: 0;
+      width: 2px; background: var(--surface-code);
+    }
+
+    /* Expected Result Details */
+    .expected {
+      margin-top: 0; border: none; border-top: 1px solid rgba(37, 99, 235, 0.3);
+      border-radius: 0; background: var(--surface-code); font-size: 12.5px;
+    }
+    .expected.standalone {
+      margin-top: 8px; border: 1px solid rgba(37, 99, 235, 0.35);
+      border-radius: 8px; overflow: hidden;
+    }
+    .expected summary {
+      list-style: none; display: flex; align-items: center; gap: 6px;
+      padding: 7px 10px; cursor: pointer; color: var(--text-muted); font-weight: 500; user-select: none;
+    }
+    .expected summary::-webkit-details-marker { display: none; }
+    .expected summary svg {
+      width: 14px; height: 14px; stroke: rgba(59, 130, 246, 0.85);
+      fill: none; stroke-width: 2; flex-shrink: 0; transition: transform 0.15s ease;
+    }
+    .expected[open] summary svg { transform: rotate(90deg); }
+    .expected-body { padding: 0 12px 9px 30px; color: var(--text-muted); line-height: 1.5; }
+    .expected-body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--text); }
+    .expected-body strong { color: var(--text); }
+
+    /* Inline Command Chips */
+    .cmd-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px; color: var(--text); background: var(--surface);
+      border: 1px solid rgba(59, 130, 246, 0.32); border-radius: 5px;
+      padding: 1px 6px; margin: 1px; cursor: pointer; transition: all 0.15s ease;
+    }
+    .cmd-chip:hover { border-color: var(--accent); background: rgba(59, 130, 246, 0.06); }
+    .cmd-chip svg { width: 12px; height: 12px; stroke: var(--accent); fill: none; stroke-width: 2; flex-shrink: 0; }
+    .cmd-chip.copied { border-color: var(--ok); color: var(--ok); }
+    .cmd-chip.copied svg { stroke: var(--ok); }
+
+    .next-tab-wrap { display: flex; justify-content: flex-end; margin-top: 4px; }
+    .next-tab-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--accent); color: #ffffff; border: none; border-radius: 9px;
+      padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+      box-shadow: var(--shadow); transition: opacity 0.15s ease;
+    }
+    .next-tab-btn:hover { opacity: 0.92; }
+    .next-tab-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2.2; }
+
+    .footer-hint { margin-top: 14px; text-align: center; font-size: 12px; color: var(--text-muted); }
+
+    [data-theme="dark"] .step,
+    [data-theme="dark"] .summary-bar,
+    [data-theme="dark"] .quick-path,
+    [data-theme="dark"] .code-card,
+    [data-theme="dark"] .tree-box,
+    [data-theme="dark"] .num,
+    [data-theme="dark"] .tab-btn.active,
+    [data-theme="dark"] .seg-btn.active,
+    [data-theme="dark"] .cfg-acc,
+    [data-theme="dark"] .expected.standalone { border-color: rgba(96, 165, 250, 0.48); }
+    [data-theme="dark"] .step.done { border-color: rgba(63, 185, 80, 0.58); }
+    [data-theme="dark"] .code-head { background: #313744; border-bottom-color: rgba(96, 165, 250, 0.34); }
+    [data-theme="dark"] .code-body { background: #1b1f27; }
+    [data-theme="dark"] .expected { background: #313744; border-top-color: rgba(96, 165, 250, 0.34); }
+    [data-theme="dark"] .tree-box strong,
+    [data-theme="dark"] .cmd-chip { background: #3a4252; border-color: rgba(96, 165, 250, 0.5); }
+    [data-theme="dark"] .tree ul { border-left-color: rgba(96, 165, 250, 0.78); }
+    [data-theme="dark"] .tree ul > li::before { background: rgba(96, 165, 250, 0.78); }
+
+    @media (max-width: 740px) { .cfg-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .summary-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) {
+      .title-group { order: 1; }
+      .title-group h1 { font-size: 14.5px; }
+      .header-actions { order: 2; }
+      .cfg-meta, .cfg-sum-r span, .env-tag { display: none; }
+      .tabs { order: 3; width: 100%; }
+      .tab-btn { flex: 1; padding: 5px 4px; font-size: 10.5px; gap: 3px; }
+      .seg-control { width: 100%; }
+      .seg-btn { flex: 1; justify-content: center; padding: 5px 6px; font-size: 11.5px; }
+      .tree ul { margin-left: 4px; padding-left: 11px; }
+      .tree ul > li::before { left: -11px; width: 8px; }
+      .tree ul > li:last-child::after { left: -12px; }
+      .expected-body { padding: 0 10px 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group" title="IPA Kit — Элитный перенос .ipa">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path>
+          <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path>
+        </svg>
+        <h1>IPA Kit Pro</h1>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" type="button" data-tab="tab-extract" role="tab" aria-selected="true">
+          <svg class="tab-ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>1. Выгрузка и папки</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tab-search" role="tab" aria-selected="false">
+          <svg class="tab-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
+          <span>2. Поиск и шифрование</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tab-imazing-dl" role="tab" aria-selected="false">
+          <svg class="tab-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <span>3. iMazing + -20970</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tab-imazing-push" role="tab" aria-selected="false">
+          <svg class="tab-ico" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.2"></rect><line x1="10.5" y1="18.5" x2="13.5" y2="18.5"></line></svg>
+          <span>4. iMazing → iPhone</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tab-configurator" role="tab" aria-selected="false">
+          <svg class="tab-ico" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+          <span>5. Configurator</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-btn" id="themeToggle" type="button" title="Тёмная тема" aria-label="Тёмная тема">
+          <svg id="themeIcon" viewBox="0 0 24 24"></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ALWAYS-VISIBLE 3-MODE WORKSPACE PATH BAR -->
+    <section class="quick-path" aria-label="Рабочий путь">
+      <div class="qp-top">
+        <div class="seg-control" role="group" aria-label="Режим пути">
+          <button class="seg-btn" type="button" data-mode="ssd">Внешний диск</button>
+          <button class="seg-btn active" type="button" data-mode="mac">MacBook</button>
+          <button class="seg-btn" type="button" data-mode="custom">Свой путь</button>
+        </div>
+        <div class="qp-result-pill">
+          <span class="cfg-badge" id="qpBadge">MacBook</span>
+          <span class="qp-result-path" id="qpComputed">/Users/admin/iPhone_Backup</span>
+        </div>
+      </div>
+
+      <div class="qp-input-row">
+        <div class="qp-field-group">
+          <span class="qp-prefix hidden" id="qpPrefix">/Volumes/</span>
+          <input class="qp-input" id="qpInput" type="text" autocomplete="off" spellcheck="false"
+            placeholder="/Users/admin/iPhone_Backup"
+            value="/Users/admin/iPhone_Backup">
+        </div>
+        <button class="qp-btn" id="qpCopyBtn" type="button" title="Копировать рабочий путь">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          <span>Копировать путь</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- EXPANDABLE VARIABLES & TOPOLOGY -->
+    <details class="cfg-acc" id="cfgAcc" open>
+      <summary class="cfg-sum">
+        <span class="cfg-sum-l">
+          <svg class="tab-ico" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"></path></svg>
+          <span class="cfg-badge" id="cfgBadge">MacBook</span>
+          <span class="cfg-path" id="cfgSumPath">/Users/admin/iPhone_Backup</span>
+          <span class="cfg-meta" id="cfgSumMeta">· 7 рабочих папок · Ready_85_17PM · To_Install_17PM</span>
+        </span>
+        <span class="cfg-sum-r">
+          <span>Архитектура папок и переменные</span>
+          <svg class="cfg-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </span>
+      </summary>
+
+      <div class="cfg-body">
+        <div class="cfg-grid">
+          <div class="cfg-form">
+            <div class="cfg-row">
+              <div class="cfg-field">
+                <label for="cfgMode">Локация</label>
+                <select class="cfg-select" id="cfgMode">
+                  <option value="ssd">Внешний диск (/Volumes/…)</option>
+                  <option value="mac" selected>MacBook</option>
+                  <option value="custom">Свой путь (любой)</option>
+                </select>
+              </div>
+              <div class="cfg-field">
+                <label for="cfgRoot" id="cfgRootLbl">Путь на MacBook</label>
+                <input class="cfg-input" id="cfgRoot" type="text" autocomplete="off" spellcheck="false" value="/Users/admin/iPhone_Backup">
+              </div>
+            </div>
+            <div class="cfg-dirs">
+              <div class="cfg-field">
+                <label for="cfgDirIpa">Мастер-архив .ipa</label>
+                <input class="cfg-input" id="cfgDirIpa" type="text" maxlength="48" spellcheck="false" value="Bank_IPA">
+              </div>
+              <div class="cfg-field">
+                <label for="cfgDirReady">Папка категорий</label>
+                <input class="cfg-input" id="cfgDirReady" type="text" maxlength="48" spellcheck="false" value="Ready_85_17PM">
+              </div>
+              <div class="cfg-field">
+                <label for="cfgDirQueue">Очередь установки</label>
+                <input class="cfg-input" id="cfgDirQueue" type="text" maxlength="48" spellcheck="false" value="To_Install_17PM">
+              </div>
+              <div class="cfg-field">
+                <label for="cfgAppsPlist">База старого iPhone</label>
+                <input class="cfg-input" id="cfgAppsPlist" type="text" maxlength="48" spellcheck="false" value="Apps.plist">
+              </div>
+              <div class="cfg-field">
+                <label for="cfgDirTools">Папка скриптов</label>
+                <input class="cfg-input" id="cfgDirTools" type="text" maxlength="48" spellcheck="false" value="_tools">
+              </div>
+              <div class="cfg-field">
+                <label for="cfgIpaAcc">Аккаунт ipatool</label>
+                <input class="cfg-input" id="cfgIpaAcc" type="text" maxlength="48" spellcheck="false" value="acc_c0d2d6">
+              </div>
+              <div class="cfg-field full">
+                <label for="cfgDevice">Целевое устройство</label>
+                <input class="cfg-input" id="cfgDevice" type="text" maxlength="48" spellcheck="false" value="iPhone 17 Pro Max">
+              </div>
+            </div>
+            <button class="cfg-reset" id="cfgReset" type="button">Сбросить по умолчанию</button>
+          </div>
+
+          <div class="cfg-tree-box">
+            <div class="cfg-tree-hd">Топология 7 рабочих директорий (APFS Hardlinks = 0 лишних ГБ)</div>
+            <pre class="cfg-tree" id="cfgTree"></pre>
+            <div class="cfg-warn show" id="cfgWarn">
+              <strong>Режим MacBook / Свой путь:</strong> команды <code>diskutil eject</code> не выполняйте — они предназначены только для внешнего диска (<code>/Volumes/…</code>).
+            </div>
+          </div>
+        </div>
+
+        <div class="code-card open">
+          <div class="code-head">
+            <span class="code-label" id="cfgDeployLbl">[ MACOS · ZSH · СОЗДАНИЕ ВСЕХ 7 ПАПОК И ПРОВЕРКА УТИЛИТ ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre id="cfgDeployPre"></pre>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ================================================================= -->
+    <!-- ВКЛАДКА 1: 1. ВЫГРУЗКА СО СТАРОГО IPHONE И РАСКЛАДКА ПО ПАПКАМ    -->
+    <!-- ================================================================= -->
+    <main id="tab-extract" class="steps tab-panel active">
+      <div class="summary-bar">
+        <strong>Этап 1 — Архитектура папок, выгрузка всех приложений со старого iPhone и авто-сортировка.</strong>
+        Инструкция построена так, чтобы любой человек на чистом Mac мог за 3 шага развернуть структуру из <strong>7 директорий</strong>, выгрузить все старые приложения (из iMazing, подключённого старого iPhone и облака <code>ipatool</code>) в мастер-архив <code><span data-cfg="dir_ipa">Bank_IPA</span></code> и разложить их по папкам <code><span data-cfg="dir_ready">Ready_85_17PM</span>/*</code> и <code><span data-cfg="dir_queue">To_Install_17PM</span></code> через APFS hardlinks (без дублирования места на диске).
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="tag-title">1. Мастер-архив и очередь</span>
+            <code><span data-cfg="dir_ipa">Bank_IPA</span></code> (все оригиналы) → <code><span data-cfg="dir_queue">To_Install_17PM</span></code> (готовая очередь на установку).
+          </div>
+          <div class="summary-item">
+            <span class="tag-title">2. Четыре корзины <span data-cfg="dir_ready">Ready_85_17PM</span></span>
+            <code>1_Banks</code> · <code>2_Services_VPN</code> · <code>3_Other</code> · <code>4_Skip_Candidates</code>.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-toolbar">
+        <span class="progress-pill" data-progress="tab-extract">Выполнено 0 из 4</span>
+        <div class="toolbar-btns">
+          <button class="toggle-all-btn" type="button" data-expand-all="tab-extract">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <span>Развернуть все</span>
+          </button>
+          <button class="toggle-all-btn" type="button" data-collapse-all="tab-extract">
+            <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <span>Свернуть все</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ШАГ 1 -->
+      <section class="step open" data-step-id="ex-1">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">1</span>
+            Как создавались пути: логика 7 папок и подготовка чистого Mac
+          </div>
+          <div class="step-right">
+            <span class="env-tag">Архитектура · Старт с нуля</span>
+            <svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong><code><span data-cfg="base">/Users/admin/iPhone_Backup</span></code></strong> — единый корень проекта (на внутреннем SSD или внешнем томе <code>/Volumes/…</code>)</li>
+            <li><strong><code><span data-cfg="dir_ipa">Bank_IPA</span>/</code></strong> — «холодный» мастер-склад всех оригинальных <code>.ipa</code> со старого iPhone (из iMazing и <code>ipatool</code>). Отсюда файлы никогда не удаляются</li>
+            <li><strong><code><span data-cfg="dir_ready">Ready_85_17PM</span>/1_Banks/</code></strong> — приоритет №1: банки, брокеры, инвестиции и платёжные сервисы (включая замаскированные сборки — определяются по <code>Bundle ID</code>, <code>associated-domains</code> и бинарнику)</li>
+            <li><strong><code><span data-cfg="dir_ready">Ready_85_17PM</span>/2_Services_VPN/</code></strong> — приоритет №2: VPN-клиенты, госсервисы, операторы связи, авиа/ЖД билеты, ЖКХ, медицина и маркетплейсы</li>
+            <li><strong><code><span data-cfg="dir_ready">Ready_85_17PM</span>/3_Other/</code></strong> — приоритет №3: остальные полезные приложения со старого устройства</li>
+            <li><strong><code><span data-cfg="dir_ready">Ready_85_17PM</span>/4_Skip_Candidates/</code></strong> — карантин: битые архивы без FairPlay-подписи <code>.sinf</code>, системные заглушки или несовместимые сборки</li>
+            <li><strong><code><span data-cfg="dir_queue">To_Install_17PM</span>/</code></strong> — плоская очередь для установки в 1 клик (объединение папок <code>1_Banks</code> + <code>2_Services_VPN</code> + <code>3_Other</code> за вычетом уже стоящих на новом iPhone приложений)</li>
+          </ul>
+        </div>
+        <div class="note" style="margin-top:8px;">
+          <strong>Для нового пользователя на чистом Mac:</strong> установите CLI-инструменты одной командой:
+          <button class="cmd-chip" type="button" title="Копировать команду">brew install ipatool libimobiledevice</button>
+          и выполните вход в свой Apple ID:
+          <button class="cmd-chip" type="button" title="Копировать команду">ipatool auth login -e "ваш@apple.id"</button>
+        </div>
+      </section>
+
+      <!-- ШАГ 2 -->
+      <section class="step open" data-step-id="ex-2">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">2</span>
+            Скрипт выгрузки всех старых приложений со старого iPhone и раскладки по 7 папкам
+          </div>
+          <div class="step-right">
+            <span class="env-tag">MacBook · Авто-экспорт и сортировка</span>
+            <svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+        <div class="note">
+          <strong>Как получить <code><span data-cfg="apps_plist">Apps.plist</span></code> со старого iPhone (30 секунд):</strong> подключите старый iPhone к Mac → откройте <strong>iMazing → Управление приложениями → Устройство → Экспорт списка приложений (Export App List)</strong> и сохраните <code><span data-cfg="apps_plist">Apps.plist</span></code> в <code><span data-cfg="base">/Users/admin/iPhone_Backup</span></code> (или экспортируйте сами <code>.ipa</code> в любую папку). Затем запустите скрипт ниже: он подхватит локальные <code>.ipa</code>/<code>.imazingapp</code>, докачает недостающие со старого iPhone через <code>ipatool</code> (по <code>storeID</code> и <code>Bundle ID</code>), проверит шифрование <code>.sinf</code> и разложит по всем папкам через APFS hardlinks (<strong>0 лишних ГБ</strong>).
+        </div>
+        <div class="code-card open">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH + PYTHON3 · ВЫГРУЗКА СТАРОГО IPHONE И РАСКЛАДКА ПО 7 ПАПКАМ ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  BASE="<span data-cfg="base">/Users/admin/iPhone_Backup</span>"
+  BASE="${BASE/#\~/$HOME}"
+  EXPORT_SRC="${1:-$HOME/Desktop}"
+  TMP="$(mktemp)"
+  {
+    mkdir -p "$BASE/<span data-cfg="dir_ipa">Bank_IPA</span>" "$BASE/<span data-cfg="dir_queue">To_Install_17PM</span>" "$BASE/<span data-cfg="dir_tools">_tools</span>" \
+      "$BASE/<span data-cfg="dir_ready">Ready_85_17PM</span>/1_Banks" "$BASE/<span data-cfg="dir_ready">Ready_85_17PM</span>/2_Services_VPN" \
+      "$BASE/<span data-cfg="dir_ready">Ready_85_17PM</span>/3_Other" "$BASE/<span data-cfg="dir_ready">Ready_85_17PM</span>/4_Skip_Candidates"
+
+    python3 - "$BASE" "$EXPORT_SRC" \
+      "<span data-cfg="dir_ipa">Bank_IPA</span>" "<span data-cfg="dir_ready">Ready_85_17PM</span>" "<span data-cfg="dir_queue">To_Install_17PM</span>" "<span data-cfg="dir_tools">_tools</span>" "<span data-cfg="apps_plist">Apps.plist</span>" &lt;&lt;'__HARVEST_SORT_EOF__'
+import os, plistlib, re, shutil, subprocess, sys, tempfile, time, unicodedata, zipfile
+
+base, exp_src, d_ipa, d_ready, d_queue, d_tools, pl_name = sys.argv[1:8]
+bank_dir = os.path.join(base, d_ipa)
+ready_dir = os.path.join(base, d_ready)
+queue_dir = os.path.join(base, d_queue)
+tools_dir = os.path.join(base, d_tools)
+
+def norm(s):
+    return unicodedata.normalize("NFC", str(s or ""))
+
+def link_or_copy(src, dst):
+    if os.path.exists(dst):
+        return
+    try:
+        os.link(src, dst)
+    except OSError:
+        shutil.copy2(src, dst)
+
+# 1. Подхват готовых .ipa / .imazingapp из папки экспорта iMazing (если есть)
+imported = 0
+if os.path.isdir(exp_src) and os.path.abspath(exp_src) != os.path.abspath(bank_dir):
+    for root, dirs, files in os.walk(exp_src):
+        if os.path.abspath(root).startswith(os.path.abspath(base)):
+            continue
+        for fn in files:
+            if fn.lower().endswith((".ipa", ".imazingapp")) and not fn.startswith("."):
+                src_f = os.path.join(root, fn)
+                dst_f = os.path.join(bank_dir, norm(fn))
+                if not os.path.exists(dst_f):
+                    shutil.copy2(src_f, dst_f)
+                    imported += 1
+print(f"IMPORTED_FROM_LOCAL: {imported}")
+
+# 2. Инспекция метаданных пакета
+def inspect_pkg(fp):
+    meta = {"bid": "", "title": "", "exe": "", "sid": "", "sinf": False, "doms": "", "valid": False}
+    if not zipfile.is_zipfile(fp):
+        return meta
+    try:
+        with zipfile.ZipFile(fp, "r") as z:
+            nl = z.namelist()
+            meta["sinf"] = any(n.endswith(".sinf") for n in nl)
+            inf = [n for n in nl if re.match(r"^(Payload|Wrapper)/[^/]+\.app/Info\.plist$", n)]
+            if inf:
+                pl = plistlib.loads(z.read(inf[0]))
+                meta["valid"] = True
+                meta["bid"] = norm(pl.get("CFBundleIdentifier"))
+                meta["title"] = norm(pl.get("CFBundleDisplayName") or pl.get("CFBundleName"))
+                meta["exe"] = norm(pl.get("CFBundleExecutable"))
+                meta["doms"] = str(pl.get("CFBundleURLTypes", ""))
+            if "iTunesMetadata.plist" in nl:
+                dm = plistlib.loads(z.read("iTunesMetadata.plist"))
+                sid = dm.get("itemId")
+                if sid:
+                    meta["sid"] = str(sid)
+    except Exception:
+        pass
+    return meta
+
+existing_bids = set()
+existing_sids = set()
+for fn in os.listdir(bank_dir):
+    if fn.lower().endswith((".ipa", ".imazingapp")) and not fn.startswith("."):
+        m = inspect_pkg(os.path.join(bank_dir, fn))
+        if m["bid"]: existing_bids.add(m["bid"])
+        if m["sid"]: existing_sids.add(m["sid"])
+
+# 3. Выгрузка недостающих приложений из Apps.plist старого iPhone через ipatool
+pl_path = os.path.join(base, pl_name)
+dl_ok = dl_fail = 0
+if os.path.isfile(pl_path) and shutil.which("ipatool"):
+    with open(pl_path, "rb") as f:
+        raw = plistlib.load(f)
+    items = raw.values() if isinstance(raw, dict) else raw
+    for it in items:
+        if not isinstance(it, dict): continue
+        bid = norm(it.get("CFBundleIdentifier"))
+        sid = str(it.get("storeID") or it.get("itemId") or "")
+        if (bid and bid in existing_bids) or (sid and sid in existing_sids):
+            continue
+        cmd = ["ipatool", "download"]
+        if sid: cmd += ["-i", sid]
+        elif bid: cmd += ["-b", bid]
+        else: continue
+        tmpd = tempfile.mkdtemp(prefix="old_ipa_")
+        try:
+            r = subprocess.run(cmd + ["-o", tmpd], capture_output=True, text=True)
+            ipas = [x for x in os.listdir(tmpd) if x.endswith(".ipa")]
+            if r.returncode == 0 and ipas:
+                fin = os.path.join(bank_dir, norm(ipas[0]))
+                shutil.move(os.path.join(tmpd, ipas[0]), fin + ".part")
+                os.replace(fin + ".part", fin)
+                dl_ok += 1
+                print(f"DOWNLOADED: {ipas[0]}")
+            else:
+                dl_fail += 1
+        finally:
+            shutil.rmtree(tmpd, ignore_errors=True)
+        time.sleep(1.2)
+print(f"IPATOOL_NEW: {dl_ok} | REMOVED_FROM_STORE: {dl_fail}")
+
+# 4. Список уже установленных на новом iPhone (если есть Apps_17PM.plist)
+installed_new = set()
+p17 = os.path.join(base, "Apps_17PM.plist")
+if os.path.isfile(p17):
+    with open(p17, "rb") as f:
+        d17 = plistlib.load(f)
+    for it in (d17.values() if isinstance(d17, dict) else d17):
+        if isinstance(it, dict) and it.get("CFBundleIdentifier"):
+            installed_new.add(norm(it["CFBundleIdentifier"]))
+
+# 5. Классификация и раскладка по Ready_85_17PM/* и To_Install_17PM
+rx_bank = re.compile(
+    r"(sber|сбер|tinkoff|tbank|тинькофф|т-?банк|vtb|втб|kafario|alfabank|альфа|"
+    r"gazprombank|газпромбанк|telecard|телекард|raiffeisen|райффайзен|sovcom|совком|"
+    r"rshb|россельхоз|psb|псб|mkb|мкб|yoomoney|юmoney|moex|мосбирж|invest|инвест|bank|банк|pay|пэй)",
+    re.I,
+)
+rx_srv = re.compile(
+    r"(gosuslugi|госуслуг|nalog|фнс|mfc|мфц|rzd|ржд|sapsan|сапсан|aeroflot|аэрофлот|"
+    r"pobeda|победа|2gis|2гис|yandex|яндекс|mts|мтс|megafon|мегафон|beeline|билайн|"
+    r"tele2|теле2|lkpik|пик|gpn|гпн|utkonos|утконос|miratorg|мираторг|farsh|фарш|"
+    r"medsi|медси|smartmed|storemed|vpn|v2ray|xray|wireguard|outline|shadowrocket|streisand)",
+    re.I,
+)
+
+counts = {"1_Banks": 0, "2_Services_VPN": 0, "3_Other": 0, "4_Skip_Candidates": 0, "To_Install_17PM": 0}
+rows = ["file\tbundle_id\ttitle\texecutable\tsinf\tbucket\tqueued"]
+
+for fn in sorted(os.listdir(bank_dir)):
+    if not fn.lower().endswith((".ipa", ".imazingapp")) or fn.startswith("."):
+        continue
+    fp = os.path.join(bank_dir, fn)
+    m = inspect_pkg(fp)
+    blob = f"{fn} {m['bid']} {m['title']} {m['exe']} {m['doms']}"
+    if not m["valid"] or not m["sinf"]:
+        bucket = "4_Skip_Candidates"
+    elif rx_bank.search(blob):
+        bucket = "1_Banks"
+    elif rx_srv.search(blob):
+        bucket = "2_Services_VPN"
+    else:
+        bucket = "3_Other"
+
+    link_or_copy(fp, os.path.join(ready_dir, bucket, fn))
+    counts[bucket] += 1
+
+    queued = "NO"
+    if bucket != "4_Skip_Candidates" and m["bid"] not in installed_new:
+        link_or_copy(fp, os.path.join(queue_dir, fn))
+        counts["To_Install_17PM"] += 1
+        queued = "YES"
+    rows.append(f"{fn}\t{m['bid']}\t{m['title']}\t{m['exe']}\t{m['sinf']}\t{bucket}\t{queued}")
+
+rep = os.path.join(tools_dir, "catalog_report.tsv")
+with open(rep, "w", encoding="utf-8") as f:
+    f.write("\n".join(rows) + "\n")
+
+print("SORTED_SUMMARY:", counts)
+print("CATALOG_SAVED:", rep)
+__HARVEST_SORT_EOF__
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> все старые приложения собраны в <code><span data-cfg="dir_ipa">Bank_IPA</span></code> и разложены по <code><span data-cfg="dir_ready">Ready_85_17PM</span>/{1_Banks,2_Services_VPN,3_Other,4_Skip_Candidates}</code> и очереди <code><span data-cfg="dir_queue">To_Install_17PM</span></code>; полный реестр записан в <code><span data-cfg="dir_tools">_tools</span>/catalog_report.tsv</code>; в конце <code>OK COPY</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ШАГ 3 -->
+      <section class="step" data-step-id="ex-3">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">3</span>
+            Сверка недостающих ID: <span data-cfg="apps_plist">Apps.plist</span> (623) vs <span data-cfg="dir_ipa">Bank_IPA</span> (482)
+          </div>
+          <div class="step-right">
+            <span class="env-tag">MacBook · Read-Only</span>
+            <svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+        <div class="note">
+          Read-Only скрипт парсит <code><span data-cfg="base">/Users/admin/iPhone_Backup</span>/<span data-cfg="apps_plist">Apps.plist</span></code>, извлекает все <code>storeID</code>/<code>itemId</code>, сравнивает их с уже скачанными файлами в <code><span data-cfg="dir_ipa">Bank_IPA</span></code> (по ID в имени файла или внутри <code>iTunesMetadata.plist</code>) и сохраняет недостающие ID в <code><span data-cfg="dir_tools">_tools</span>/missing_ids.txt</code>.
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH + PYTHON3 · СВЕРКА APPS.PLIST VS BANK_IPA ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  BASE="<span data-cfg="base">/Users/admin/iPhone_Backup</span>"
+  BASE="${BASE/#\~/$HOME}"
+  PL="$BASE/<span data-cfg="apps_plist">Apps.plist</span>"
+  DST="$BASE/<span data-cfg="dir_ipa">Bank_IPA</span>"
+  OUT="$BASE/<span data-cfg="dir_tools">_tools</span>/missing_ids.txt"
+  mkdir -p "$BASE/<span data-cfg="dir_tools">_tools</span>"
+  TMP="$(mktemp)"
+  {
+    python3 - "$PL" "$DST" "$OUT" &lt;&lt;'__DIFF_PLIST_EOF__'
+import os, plistlib, re, sys, zipfile
+
+pl_path, dst, out_txt = sys.argv[1:4]
+with open(pl_path, "rb") as f:
+    raw = plistlib.load(f)
+
+items = raw.values() if isinstance(raw, dict) else raw
+plist_ids = set()
+for it in items:
+    if not isinstance(it, dict): continue
+    sid = it.get("storeID") or it.get("itemId")
+    if sid: plist_ids.add(str(sid))
+
+found_ids = set()
+for fn in os.listdir(dst):
+    if not fn.endswith(".ipa") or fn.startswith("."): continue
+    m = re.search(r"_(\d{6,})\.ipa$", fn)
+    if m:
+        found_ids.add(m.group(1))
+        continue
+    p = os.path.join(dst, fn)
+    if zipfile.is_zipfile(p):
+        with zipfile.ZipFile(p, "r") as z:
+            if "iTunesMetadata.plist" in z.namelist():
+                dm = plistlib.loads(z.read("iTunesMetadata.plist"))
+                sid = dm.get("itemId")
+                if sid: found_ids.add(str(sid))
+
+missing = sorted(plist_ids - found_ids)
+with open(out_txt, "w", encoding="utf-8") as f:
+    f.write("\n".join(missing) + ("\n" if missing else ""))
+
+print(f"TOTAL_PLIST: {len(plist_ids)} | FOUND_IPA: {len(found_ids)}")
+print(f"MISSING_COUNT: {len(missing)} | SAVED: {out_txt}")
+if missing:
+    print("SAMPLE_MISSING:", ", ".join(missing[:10]))
+__DIFF_PLIST_EOF__
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> <code>TOTAL_PLIST: 623</code>, <code>FOUND_IPA: 482</code> (или больше), создан список <code><span data-cfg="dir_tools">_tools</span>/missing_ids.txt</code> с недостающими ID, в конце — <code>OK COPY</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ШАГ 4 -->
+      <section class="step" data-step-id="ex-4">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">4</span>
+            Пакетная дозагрузка по missing_ids.txt через ipatool (<span data-cfg="ipa_acc">acc_c0d2d6</span>)
+          </div>
+          <div class="step-right">
+            <span class="env-tag">MacBook · Zsh + Python</span>
+            <svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+        <div class="note">
+          Проверка активной сессии <code><span data-cfg="ipa_acc">acc_c0d2d6</span></code>: <button class="cmd-chip" type="button" title="Копировать команду">ipatool auth info</button>. Пакетный скрипт проходит по <code>missing_ids.txt</code>, пропускает уже скачанные файлы, вызывает <code>ipatool download -i &lt;id&gt; -o "$DST"</code> с паузой 1.5 сек и записывает снятые с App Store позиции в <code>download_failed.log</code> без остановки цикла.
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH + PYTHON3 · ДОЗАГРУЗКА ПО MISSING_IDS.TXT ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  BASE="<span data-cfg="base">/Users/admin/iPhone_Backup</span>"
+  BASE="${BASE/#\~/$HOME}"
+  SCR="$BASE/<span data-cfg="dir_tools">_tools</span>/fetch_missing_ipa.py"
+  LST="$BASE/<span data-cfg="dir_tools">_tools</span>/missing_ids.txt"
+  DST="$BASE/<span data-cfg="dir_ipa">Bank_IPA</span>"
+  LOG="$BASE/<span data-cfg="dir_tools">_tools</span>/download_failed.log"
+  mkdir -p "$BASE/<span data-cfg="dir_tools">_tools</span>" "$DST"
+  cat &lt;&lt;'__FETCH_IPA_EOF__' &gt; "${SCR}.tmp"
+import os, shutil, subprocess, sys, tempfile, time
+
+lst, dst, log_p = sys.argv[1:4]
+if not os.path.exists(lst):
+    print("NO_LIST:", lst); sys.exit(1)
+
+ids = [x.strip() for x in open(lst, encoding="utf-8") if x.strip()]
+existing = set(os.listdir(dst))
+ok = skip = fail = 0
+fails = []
+
+for i, sid in enumerate(ids, 1):
+    if any(f.endswith(f"_{sid}.ipa") for f in existing):
+        skip += 1; continue
+    tmpd = tempfile.mkdtemp(prefix="ipa_")
+    try:
+        r = subprocess.run(
+            ["ipatool", "download", "-i", sid, "-o", tmpd],
+            capture_output=True, text=True
+        )
+        ipas = [f for f in os.listdir(tmpd) if f.endswith(".ipa")]
+        if r.returncode == 0 and ipas:
+            src = os.path.join(tmpd, ipas[0])
+            fin = os.path.join(dst, ipas[0])
+            shutil.move(src, fin + ".part")
+            os.replace(fin + ".part", fin)
+            ok += 1
+            print(f"[{i}/{len(ids)}] OK: {sid} -&gt; {ipas[0]}")
+        else:
+            fail += 1
+            err = (r.stderr or r.stdout or "err").strip().splitlines()[-1]
+            fails.append(f"{sid}\t{err}")
+            print(f"[{i}/{len(ids)}] SKIP_DEL: {sid} ({err[:55]})")
+    finally:
+        shutil.rmtree(tmpd, ignore_errors=True)
+    time.sleep(1.5)
+
+with open(log_p, "w", encoding="utf-8") as f:
+    f.write("\n".join(fails) + ("\n" if fails else ""))
+print(f"DOWNLOADED: {ok} | SKIPPED: {skip} | FAILED: {fail}")
+__FETCH_IPA_EOF__
+  mv -f "${SCR}.tmp" "$SCR"
+  TMP="$(mktemp)"
+  {
+    python3 "$SCR" "$LST" "$DST" "$LOG"
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> все доступные <code>.ipa</code> атомарно сохранены в <code><span data-cfg="base">/Users/admin/iPhone_Backup</span>/<span data-cfg="dir_ipa">Bank_IPA</span></code>; снятые с витрины позиции зафиксированы в <code><span data-cfg="dir_tools">_tools</span>/download_failed.log</code>; в конце <code>OK COPY</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="next-tab-wrap">
+        <button class="next-tab-btn" type="button" data-go-tab="tab-search">
+          <span>Перейти ко 2-й вкладке: Поиск и шифрование</span>
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- ВКЛАДКА 2: 2. УНИВЕРСАЛЬНЫЙ ПОИСК МАСКИРОВОК И ШИФРОВАНИЯ         -->
+    <!-- ================================================================= -->
+    <main id="tab-search" class="steps tab-panel">
+      <div class="summary-bar">
+        <strong>Этап 2 — Универсальный детектор зашифрованных/маскированных приложений и аудит FairPlay.</strong>
+        Вводите любое слово (название на экране, скрытое имя бинарника вроде <code>lkpik</code>, <code>Bundle ID</code>, <code>Store ID</code> или домен банка) — скрипт заглядывает внутрь всех <code>.ipa</code>/<code>.imazingapp</code>, проверяет <strong>Mach-O шифрование (<code>cryptid</code>)</strong> и <strong>DRM-лицензию <code>SC_Info/*.sinf</code></strong>, показывает, где и как записано приложение, и сразу выделяет файл в <strong>Finder</strong>.
+      </div>
+
+      <div class="panel-toolbar">
+        <span class="progress-pill" data-progress="tab-search">Выполнено 0 из 3</span>
+        <div class="toolbar-btns">
+          <button class="toggle-all-btn" type="button" data-expand-all="tab-search">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <span>Развернуть все</span>
+          </button>
+          <button class="toggle-all-btn" type="button" data-collapse-all="tab-search">
+            <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <span>Свернуть все</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ШАГ 1 -->
+      <section class="step open" data-step-id="sr-1">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">1</span>
+            Универсальный скрипт поиска приложений (включая зашифрованные и маскированные) + Finder
+          </div>
+          <div class="step-right">
+            <span class="env-tag">MacBook · Read-Only + Finder</span>
+            <svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+        <div class="note">
+          Впишите запрос прямо здесь — он автоматически подставится в команду (можно искать сразу несколько вариантов через <code>|</code>, например <code>lkpik|пик</code> или <code>kafario|втб</code>):
+        </div>
+        <div class="search-builder">
+          <label for="srQueryInput">Запрос поиска:</label>
+          <input id="srQueryInput" type="text" value="lkpik|kafario|sber" spellcheck="false" placeholder="Например: lkpik, 8pro, farsh, sber">
+        </div>
+        <div class="code-card open">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH + PYTHON3 · УНИВЕРСАЛЬНЫЙ ПОИСК + ПРОВЕРКА CRYPTID / SINF + FINDER ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre id="srScriptPre"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> выведены все пути в <code><span data-cfg="dir_ready">Ready_85_17PM</span></code> / <code><span data-cfg="dir_queue">To_Install_17PM</span></code> / <code><span data-cfg="dir_ipa">Bank_IPA</span></code>, <code>CFBundleIdentifier</code>, <code>CFBundleExecutable</code>, <code>StoreID</code>, статус шифрования <code>cryptid=1</code> (FairPlay), наличие <code>sinf=True</code> и Apple ID владельца; приоритетный файл автоматически открыт в Finder (<code>open -R</code>), в конце <code>OK COPY</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ШАГ 2 -->
+      <section class="step" data-step-id="sr-2">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">2</span>
+            Как устроены зашифрованные и маскированные .ipa (где и что записано внутри)
+          </div>
+          <div class="step-right">
+            <span class="env-tag">Справочник · Внутренности .ipa</span>
+            <svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong><code>Payload/&lt;App&gt;.app/Info.plist</code></strong> — паспорт приложения: <code>CFBundleDisplayName</code> (имя иконки на экране), <code>CFBundleIdentifier</code> (уникальный ID, напр. <code>ru.lkpik.phone</code>), <code>CFBundleExecutable</code> (имя бинарника — у маскировок часто сохраняет старый код вроде <code>lkpik</code>), <code>CFBundleURLTypes</code> (диплинки оплаты)</li>
+            <li><strong><code>Payload/&lt;App&gt;.app/SC_Info/*.sinf</code></strong> — криптографическая лицензия FairPlay, привязанная к вашему Apple Account. Без файла <code>.sinf</code> локальный <code>.ipa</code> не установится на iPhone без переподписи</li>
+            <li><strong><code>Payload/&lt;App&gt;.app/&lt;Executable&gt;</code> (<code>cryptid=1</code>)</strong> — исполняемый Mach-O файл, зашифрованный Apple FairPlay DRM (команда загрузки <code>LC_ENCRYPTION_INFO_64</code>)</li>
+            <li><strong><code>iTunesMetadata.plist</code></strong> — чек App Store: хранит <code>itemId</code> (цифровой Store ID), <code>appleId</code> (почту покупателя), <code>softwareVersionBundleId</code> и дату покупки</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ШАГ 3 -->
+      <section class="step" data-step-id="sr-3">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">3</span>
+            Read-Only аудит целостности и FairPlay-подписей всего архива <span data-cfg="dir_ipa">Bank_IPA</span>
+          </div>
+          <div class="step-right">
+            <span class="env-tag">MacBook · Read-Only</span>
+            <svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+        <div class="note">
+          Проверяет ZIP-структуру, <code>Payload/</code>, <code>SC_Info/*.sinf</code>, <code>iTunesMetadata.plist</code>, <code>MIN_IOS</code>, <code>UIDeviceFamily</code> и <code>HAS_APPLE_ID</code> по всем файлам мастер-архива перед переносом на <strong><span data-cfg="device_name">iPhone 17 Pro Max</span></strong>.
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH + PYTHON3 · READ-ONLY АУДИТ BANK_IPA ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  BASE="<span data-cfg="base">/Users/admin/iPhone_Backup</span>"
+  BASE="${BASE/#\~/$HOME}"
+  DST="$BASE/<span data-cfg="dir_ipa">Bank_IPA</span>"
+  TMP="$(mktemp)"
+  {
+    python3 - "$DST" &lt;&lt;'__AUDIT_IPA_EOF__'
+import os, plistlib, re, sys, zipfile
+
+dst = sys.argv[1]
+fs = sorted(f for f in os.listdir(dst)
+            if f.endswith(".ipa") and not f.startswith("."))
+bad = no_aid = no_sinf = 0
+for idx, f in enumerate(fs):
+    p = os.path.join(dst, f)
+    sz = os.stat(p).st_size
+    ok_z = zipfile.is_zipfile(p)
+    has_p = has_aid = has_sinf = False
+    bid, min_ios, fam = "?", "?", []
+    if ok_z:
+        with zipfile.ZipFile(p, "r") as z:
+            ns = z.namelist()
+            has_p = any(n.startswith("Payload/") for n in ns)
+            has_sinf = any(n.endswith(".sinf") for n in ns)
+            if "iTunesMetadata.plist" in ns:
+                dm = plistlib.loads(z.read("iTunesMetadata.plist"))
+                has_aid = bool(dm.get("appleId") or dm.get("com.apple.iTunesStore.downloadInfo"))
+            ip = [n for n in ns if re.match(r"^Payload/[^/]+\.app/Info\.plist$", n)]
+            if ip:
+                di = plistlib.loads(z.read(ip[0]))
+                bid = di.get("CFBundleIdentifier", "?")
+                min_ios = di.get("MinimumOSVersion", "?")
+                fam = di.get("UIDeviceFamily", [])
+    if not (ok_z and has_p and sz &gt; 0): bad += 1
+    if not has_aid: no_aid += 1
+    if not has_sinf: no_sinf += 1
+    if idx &lt; 5:
+        print(f"SAMPLE: {f[:26]:26s} | {bid} | {sz/1048576:5.1f} MB | MIN:{min_ios} | SINF:{has_sinf} | AID:{has_aid}")
+
+print(f"TOTAL_IPA: {len(fs)} | AUDIT_BAD: {bad} | NO_SINF: {no_sinf} | NO_APPLE_ID: {no_aid}")
+sys.exit(1 if bad else 0)
+__AUDIT_IPA_EOF__
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> <code>AUDIT_BAD: 0</code>, <code>NO_SINF: 0</code>, <code>NO_APPLE_ID: 0</code>, у выборочных файлов корректные <code>CFBundleIdentifier</code>, <code>MIN_IOS</code>, <code>SINF: True</code> и <code>AID: True</code>, маркер <code>OK COPY</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="next-tab-wrap">
+        <button class="next-tab-btn" type="button" data-go-tab="tab-imazing-dl">
+          <span>Перейти к 3-й вкладке: iMazing: скачать + -20970</span>
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- ВКЛАДКА 3: 3. IMAZING: СКАЧАТЬ + -20970                           -->
+    <!-- ================================================================= -->
+    <main id="tab-imazing-dl" class="steps tab-panel">
+      <div class="summary-bar">
+        <strong>Этап 3 — Скачивание <code>.ipa</code> в iMazing («Медиатека / Library») и борьба с ошибкой <code>code:-20970</code>.</strong>
+        Разбор точного сбоя SRP/GSA авторизации Apple и 6 шагов его устранения (плюс надёжный обход без входа в Apple ID).
+      </div>
+
+      <div class="panel-toolbar">
+        <span class="progress-pill" data-progress="tab-imazing-dl">Выполнено 0 из 2</span>
+        <div class="toolbar-btns">
+          <button class="toggle-all-btn" type="button" data-expand-all="tab-imazing-dl">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <span>Развернуть все</span>
+          </button>
+          <button class="toggle-all-btn" type="button" data-collapse-all="tab-imazing-dl">
+            <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <span>Свернуть все</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ШАГ 1 -->
+      <section class="step open" data-step-id="im-d1">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">1</span>
+            Как устроено скачивание .ipa в iMazing (Медиатека) и когда возникает code:-20970
+          </div>
+          <div class="step-right">
+            <span class="env-tag">iMazing · Медиатека</span>
+            <svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+        <div class="mac-dialog" aria-label="Пример окна ошибки iMazing code:-20970">
+          <div class="mac-dialog-top">
+            <span class="mac-stop-ico">!</span>
+            <span class="mac-dialog-title">Сбой операции</span>
+          </div>
+          <div class="mac-dialog-body">
+            Failed to initiate SRP authentication (GSA).<br><br>
+            Details: GSASessionService:: invalid response: Указана неверная информация об учетной записи. (code:-20970)
+          </div>
+          <div class="mac-dialog-btn">OK</div>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Штатный сценарий:</strong> iMazing → <strong>Управление приложениями (Manage Apps)</strong> → вкладка <strong>Медиатека (Library)</strong> → вход в Apple Account → скачивание <code>.ipa</code> из облака → экспорт в <code><span data-cfg="base">/Users/admin/iPhone_Backup</span>/<span data-cfg="dir_ipa">Bank_IPA</span></code></li>
+            <li><strong>Причина ошибки <code>code:-20970</code>:</strong> серверы Apple (Grand Slam Authentication / SRP) отклоняют стартовый запрос авторизации стороннего клиента iMazing из-за устаревшей версии клиента, VPN/прокси, рассинхрона времени или зависшей сессии — даже если ваш пароль верный</li>
+          </ul>
+        </div>
+        <details class="expected standalone">
+          <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+          <div class="expected-body">
+            <strong>Важный вывод:</strong> ошибка <code>code:-20970</code> мешает <strong>только</strong> скачиванию через «Медиатеку» iMazing и <strong>не мешает</strong> устанавливать уже скачанные <code>.ipa</code> через вкладку «Устройство» (Вкладка 4).
+          </div>
+        </details>
+      </section>
+
+      <!-- ШАГ 2 -->
+      <section class="step" data-step-id="im-d2">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">2</span>
+            Как бороться с ошибкой code:-20970 в iMazing (6 шагов + диагностика)
+          </div>
+          <div class="step-right">
+            <span class="env-tag">MacBook · Фикс -20970</span>
+            <svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Шаг А (Сеть и кэш):</strong> выключите <strong>VPN</strong>, прокси, фильтры трафика и <strong>Частный узел iCloud</strong>; убедитесь, что в <strong>Системные настройки → Основные → Общий доступ</strong> выключены <strong>Общий интернет</strong> и <strong>Кэширование контента (Content Caching)</strong></li>
+            <li><strong>Шаг Б (Обновление):</strong> обновите <strong>iMazing</strong> до самой последней версии (старые версии ломаются после изменений протокола Apple GSA)</li>
+            <li><strong>Шаг В (Логин и account.apple.com):</strong> введите e-mail и пароль Apple Account вручную (без автозаполнения и лишних пробелов) и убедитесь, что вход работает в браузере на <code>account.apple.com</code> (пройдите подтверждение условий, если требуется)</li>
+            <li><strong>Шаг Г (Сброс сессии):</strong> выйдите / удалите Apple ID в настройках <strong>Управление приложениями → Медиатека</strong> → закройте iMazing (<code>Cmd + Q</code>) → откройте снова и войдите с кодом 2FA</li>
+            <li><strong>Шаг Д (Дата и время):</strong> в <strong>Системные настройки → Основные → Дата и время</strong> включите <strong>Автоматически</strong> — рассинхрон времени ломает SRP/GSA рукопожатие</li>
+            <li><strong>Шаг Е (Надёжный обход):</strong> если сервер Apple всё равно возвращает <code>-20970</code> — <strong>не скачивайте через iMazing Library</strong>; используйте уже скачанные через <code>ipatool</code> файлы из <code><span data-cfg="dir_queue">To_Install_17PM</span></code> и переходите сразу на <strong>Вкладку 4</strong> (установка без входа в Apple ID!)</li>
+          </ul>
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ MACOS · ZSH · READ-ONLY ДИАГНОСТИКА ВРЕМЕНИ, СЕТИ И КЭША IMAZING ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>( set -uo pipefail
+  TMP="$(mktemp)"
+  {
+    echo "=== DATE &amp; NTP ==="
+    date
+    systemsetup -getusingnetworktime 2&gt;/dev/null || true
+    echo "=== DEFAULT ROUTE (CHECK NO VPN) ==="
+    route -n get default | grep -E "interface:|gateway:" || true
+    echo "=== CONTENT CACHING ==="
+    AssetCacheManagerUtil isActivated 2&gt;&amp;1 || true
+  } 2&gt;&amp;1 | tee "$TMP"
+  RC=${pipestatus[1]}
+  perl -pe 's/\e\[[0-9;]*[a-zA-Z]//g' "$TMP" | pbcopy
+  rm -f "$TMP"
+  [ "$RC" -eq 0 ] &amp;&amp; echo "OK COPY" || echo "ERR COPY ($RC)"
+)</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Pass-критерии:</strong> время на Mac синхронизировано, маршрут идёт через <code>en0</code> (без VPN), кэширование выключено, после обновления iMazing запрашивается код 2FA без <code>code:-20970</code> (либо вы переходите к обходу на Вкладке 4), маркер <code>OK COPY</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="next-tab-wrap">
+        <button class="next-tab-btn" type="button" data-go-tab="tab-imazing-push">
+          <span>Перейти к 4-й вкладке: iMazing → iPhone</span>
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- ВКЛАДКА 4: 4. IMAZING: НА IPHONE                                  -->
+    <!-- ================================================================= -->
+    <main id="tab-imazing-push" class="steps tab-panel">
+      <div class="summary-bar">
+        <strong>Этап 4 — Загрузка готовых <code>.ipa</code> из <code><span data-cfg="dir_queue">To_Install_17PM</span></code> и <code><span data-cfg="dir_ready">Ready_85_17PM</span></code> на <span data-cfg="device_name">iPhone 17 Pro Max</span> через iMazing.</strong>
+        Установка идёт через вкладку <strong>Устройство (Device)</strong> <strong>БЕЗ входа в Apple Account внутри iMazing</strong> — ошибка <code>code:-20970</code> полностью обходится!
+      </div>
+
+      <div class="panel-toolbar">
+        <span class="progress-pill" data-progress="tab-imazing-push">Выполнено 0 из 3</span>
+        <div class="toolbar-btns">
+          <button class="toggle-all-btn" type="button" data-expand-all="tab-imazing-push">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <span>Развернуть все</span>
+          </button>
+          <button class="toggle-all-btn" type="button" data-collapse-all="tab-imazing-push">
+            <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <span>Свернуть все</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ШАГ 1 -->
+      <section class="step open" data-step-id="im-p1">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">1</span>
+            Подготовка <span data-cfg="device_name">iPhone 17 Pro Max</span> и проверка аккаунта FairPlay
+          </div>
+          <div class="step-right">
+            <span class="env-tag"><span data-cfg="device_name">iPhone 17 Pro Max</span></span>
+            <svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>Важно перед установкой:</strong> если на iPhone после восстановления из резервной копии висит иконка приложения с облачком (приложение <strong>не выгрузилось / не скачалось из облака App Store</strong>), <strong>удалите эту существующую иконку с iPhone</strong> перед установкой локального <code>.ipa</code>, чтобы избежать конфликта подписи и установки.
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li>На iPhone откройте <strong>Настройки → [имя] → Контент и покупки</strong> — убедитесь, что выполнен вход в тот же Apple Account, на который скачивались <code>.ipa</code> (<code><span data-cfg="ipa_acc">acc_c0d2d6</span></code>)</li>
+            <li>Разблокируйте экран iPhone, подключите по кабелю к Mac и при запросе нажмите <strong>Доверять</strong></li>
+          </ul>
+        </div>
+        <details class="expected standalone">
+          <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+          <div class="expected-body">
+            <strong>Pass-критерии:</strong> в «Контент и покупки» нужный Apple Account, зависшие иконки с облачком удалены, iPhone разблокирован и доверяет MacBook.
+          </div>
+        </details>
+      </section>
+
+      <!-- ШАГ 2 -->
+      <section class="step" data-step-id="im-p2">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">2</span>
+            Открытие вкладки «Устройство (Device)» в iMazing без авторизации Apple ID
+          </div>
+          <div class="step-right">
+            <span class="env-tag">MacBook · iMazing</span>
+            <svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li>Запустите <strong>iMazing</strong> → выберите <strong><span data-cfg="device_name">iPhone 17 Pro Max</span></strong> → <strong>Управление приложениями (Manage Apps)</strong></li>
+            <li>Переключитесь на вкладку <strong>Устройство (Device)</strong> <em>(НЕ «Медиатека / Library»!)</em></li>
+            <li>Если появится окно входа в Apple ID — нажмите <strong>Отмена / Закрыть</strong></li>
+          </ul>
+        </div>
+        <details class="expected standalone">
+          <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+          <div class="expected-body">
+            <strong>Pass-критерий:</strong> виден список приложений на <strong><span data-cfg="device_name">iPhone 17 Pro Max</span></strong> без открытого окна входа Apple и без ошибки <code>code:-20970</code>.
+          </div>
+        </details>
+      </section>
+
+      <!-- ШАГ 3 -->
+      <section class="step" data-step-id="im-p3">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">3</span>
+            Пакетная установка по категориям (<span data-cfg="dir_ready">Ready_85_17PM</span> → <span data-cfg="dir_queue">To_Install_17PM</span>)
+          </div>
+          <div class="step-right">
+            <span class="env-tag">iMazing → iPhone</span>
+            <svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+        <div class="note">
+          Чтобы Mac не заснул при пакетной установке, выполните в терминале <button class="cmd-chip" type="button" title="Копировать команду">caffeinate -dimsu</button> (после завершения — <code>Ctrl + C</code>).
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li>Начните с папки <code><span data-cfg="dir_ready">Ready_85_17PM</span>/1_Banks</code>: выберите 1 тестовый <code>.ipa</code> → <strong>Установить файл .IPA (Install .IPA File)</strong> (или перетащите в окно вкладки <strong>Устройство</strong>) и проверьте запуск без запроса пароля Apple ID</li>
+            <li>Далее установите пачками по 10–15 штук: сначала <code>1_Banks</code>, затем <code>2_Services_VPN</code>, затем <code>3_Other</code> (либо сразу всю готовую очередь <code><span data-cfg="dir_queue">To_Install_17PM</span></code>)</li>
+          </ul>
+        </div>
+        <details class="expected standalone">
+          <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+          <div class="expected-body">
+            <strong>Pass-критерии:</strong> в правом верхнем углу iMazing проходит индикатор установки, иконки появляются на экране <strong><span data-cfg="device_name">iPhone 17 Pro Max</span></strong>, приложения открываются без вылетов и без запроса чужого Apple ID.
+          </div>
+        </details>
+      </section>
+
+      <div class="next-tab-wrap">
+        <button class="next-tab-btn" type="button" data-go-tab="tab-configurator">
+          <span>Перейти к 5-й вкладке: Configurator + Ошибки</span>
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- ВКЛАДКА 5: 5. CONFIGURATOR + ОШИБКИ                               -->
+    <!-- ================================================================= -->
+    <main id="tab-configurator" class="steps tab-panel">
+      <div class="summary-bar">
+        <strong>Этап 5 — Установка через Apple Configurator, решение срыва <code>Fetching app properties</code> и резервные способы.</strong>
+        Главное решение для мгновенного исчезновения задачи установки + защита от <code>Restore</code> и диагностика <code>installd</code>.
+      </div>
+
+      <div class="panel-toolbar">
+        <span class="progress-pill" data-progress="tab-configurator">Выполнено 0 из 3</span>
+        <div class="toolbar-btns">
+          <button class="toggle-all-btn" type="button" data-expand-all="tab-configurator">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <span>Развернуть все</span>
+          </button>
+          <button class="toggle-all-btn" type="button" data-collapse-all="tab-configurator">
+            <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <span>Свернуть все</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ШАГ 1 -->
+      <section class="step open" data-step-id="cf-1">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">1</span>
+            Ошибка Activity: Fetching app properties → задача исчезает и ничего не ставится (РЕШЕНИЕ)
+          </div>
+          <div class="step-right">
+            <span class="env-tag">Найдено решение</span>
+            <svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+
+        <div class="mac-activity" aria-label="Макет окна Apple Configurator Activity: Fetching app properties">
+          <div class="mac-act-bar">
+            <span class="mac-dot r"></span>
+            <span class="mac-dot y"></span>
+            <span class="mac-dot g"></span>
+            <span class="mac-act-title">Activity</span>
+          </div>
+          <div class="mac-act-body">
+            <div class="mac-act-info">
+              <div class="mac-act-main">Fetching app properties</div>
+              <div class="mac-act-sub"><span data-cfg="device_name">iPhone 17 Pro Max</span> (ECID: 0x1E5D243498C01C)</div>
+            </div>
+            <div class="mac-act-prog-wrap">
+              <div class="mac-act-prog"></div>
+              <span class="mac-act-x">×</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout success">
+          <strong>Причина и решение:</strong> на новом iPhone после переноса/восстановления осталась существующая иконка (заглушка) этого приложения, которое <strong>не выгрузилось / не скачалось из облака (App Store)</strong> (со значком облака или затемнённая). Apple Configurator видит конфликт с незагруженным приложением на этапе <code>Fetching app properties</code> и молча отменяет задачу. <strong>Нужно просто полностью удалить существующее приложение на iPhone и установить ваш скачанный файл <code>.ipa</code>!</strong>
+        </div>
+
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>1. Найдите незагруженное приложение на <span data-cfg="device_name">iPhone 17 Pro Max</span>:</strong> на рабочем столе (иконка с облачком) или в <strong>Настройки → Основные → Хранилище iPhone</strong></li>
+            <li><strong>2. Удалите его полностью:</strong> долгое нажатие на иконку → <strong>Удалить приложение → Удалить приложение</strong> <em>(или в «Хранилище iPhone» → <strong>Удалить приложение</strong>, строго <strong>НЕ «Сгрузить»</strong>!)</em></li>
+            <li><strong>3. Установите ваш локальный файл <code>.ipa</code>:</strong> вернитесь в <strong>Apple Configurator</strong> → выберите <strong><span data-cfg="device_name">iPhone 17 Pro Max</span></strong> → <strong>Add → Apps → Choose from my Mac…</strong> → укажите скачанный <code>.ipa</code> из <code><span data-cfg="dir_queue">To_Install_17PM</span></code></li>
+          </ul>
+        </div>
+
+        <details class="expected standalone">
+          <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+          <div class="expected-body">
+            <strong>Pass-критерии:</strong> после удаления незагруженной иконки с iPhone полоса прогресса в окне <code>Activity</code> проходит <code>Fetching app properties</code> → переходит к <code>Installing...</code> → на экране <strong><span data-cfg="device_name">iPhone 17 Pro Max</span></strong> появляется рабочая иконка из вашего локального <code>.ipa</code>, и приложение открывается без ошибок.
+          </div>
+        </details>
+      </section>
+
+      <!-- ШАГ 2 -->
+      <section class="step" data-step-id="cf-2">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">2</span>
+            Критические предосторожности Apple Configurator (запрет Restore, сеть и аккаунт)
+          </div>
+          <div class="step-right">
+            <span class="env-tag">Критично · Безопасность</span>
+            <svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+        <div class="callout danger">
+          <strong>НИКОГДА не нажимайте кнопку Restore!</strong> Окно <code>Configurator could not perform the requested action because "iPhone" is not booted</code> с кнопкой <strong>Restore</strong> полностью стирает <strong><span data-cfg="device_name">iPhone 17 Pro Max</span></strong>. Вместо этого закройте окно, разблокируйте iPhone, переподключите кабель и нажмите «Доверять».
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Сеть и USB на Mac:</strong> в <strong>Системные настройки → Основные → Общий доступ</strong> должны быть <strong>ВЫКЛЮЧЕНЫ</strong> «Общий интернет» и «Кэширование контента (Content Caching)», иначе перехватывается Wi-Fi/USB маршрут</li>
+            <li><strong>Сверка Apple Account:</strong> проверьте совпадение учётной записи в <strong>Apple Configurator → Account</strong> и на <strong><span data-cfg="device_name">iPhone 17 Pro Max</span></strong> (<strong>Настройки → [имя] → Контент и покупки</strong>)</li>
+          </ul>
+        </div>
+        <details class="expected standalone">
+          <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+          <div class="expected-body">
+            <strong>Pass-критерии:</strong> устройство стабильно определяется по USB без окна <code>is not booted</code>, Wi-Fi на iPhone не отваливается, аккаунты в Configurator и на iPhone совпадают.
+          </div>
+        </details>
+      </section>
+
+      <!-- ШАГ 3 -->
+      <section class="step" data-step-id="cf-3">
+        <div class="step-head">
+          <div class="step-title">
+            <span class="num" title="Отметить шаг выполненным">3</span>
+            Если установка всё равно обрывается: лог installd (Console.app) и резервные методы
+          </div>
+          <div class="step-right">
+            <span class="env-tag">Диагностика + Резерв</span>
+            <svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>Лог <code>installd</code> в Console.app:</strong> откройте <strong>Консоль (Console.app)</strong> → слева выберите <strong><span data-cfg="device_name">iPhone 17 Pro Max</span></strong> → нажмите <strong>Начать (Start)</strong> → в поиске введите <code>installd</code> (или <code>MIInstallerErrorDomain</code>) → повторите установку 1 малого <code>.ipa</code> и зафиксируйте точную строку ошибки</li>
+            <li><strong>Резерв 1 — Xcode (официальный инструмент Apple):</strong> откройте <strong>Window → Devices and Simulators</strong> → выберите <strong><span data-cfg="device_name">iPhone 17 Pro Max</span></strong> → перетащите <code>.ipa</code> из <code><span data-cfg="dir_queue">To_Install_17PM</span></code> в блок <strong>Installed Apps</strong></li>
+            <li><strong>Резерв 2 — Sideloadly (режим Normal Install):</strong> перетащите <code>.ipa</code> → раскройте <strong>Advanced Options → Signing Mode → Normal Install</strong> → <strong>Start</strong> <em>(устанавливает оригинальный подписанный файл напрямую, без переподписи и без 7-дневного лимита)</em></li>
+          </ul>
+        </div>
+        <details class="expected standalone">
+          <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+          <div class="expected-body">
+            <strong>Pass-критерии:</strong> в <code>Console.app</code> видна точная причина отказа <code>installd</code>, либо <code>.ipa</code> успешно установлен через <strong>Xcode</strong> / <strong>Sideloadly (Normal Install)</strong> с сохранением оригинальной подписи App Store.
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <div class="footer-hint">Подсказка: клик по цифре шага отмечает его выполненным; клик по заголовку или стрелке сворачивает/разворачивает шаг (путь, запрос поиска и прогресс сохраняются в браузере).</div>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+
+    const icons = {
+      sun: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>',
+      copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>',
+      check: '<polyline points="20 6 9 17 4 12"></polyline>'
+    };
+
+    function applyTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      localStorage.setItem('ipa_kit_v5_theme', theme);
+      const nextLabel = theme === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+      themeIcon.innerHTML = theme === 'dark' ? icons.sun : icons.moon;
+      toggleBtn.title = nextLabel;
+      toggleBtn.setAttribute('aria-label', nextLabel);
+    }
+
+    applyTheme(localStorage.getItem('ipa_kit_v5_theme') || 'light');
+    toggleBtn.addEventListener('click', () => {
+      applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+    }
+
+    // Code cards: copy button + collapsible line counter
+    document.querySelectorAll('.code-card').forEach(card => {
+      const head = card.querySelector('.code-head');
+      const btn = card.querySelector('.copy-btn');
+      const pre = card.querySelector('pre');
+      if (!head || !btn || !pre) return;
+
+      btn.innerHTML = `<svg viewBox="0 0 24 24">${icons.copy}</svg>`;
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        await copyText(pre.textContent);
+        btn.classList.add('copied');
+        btn.innerHTML = `<svg viewBox="0 0 24 24">${icons.check}</svg>`;
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = `<svg viewBox="0 0 24 24">${icons.copy}</svg>`;
+        }, 1600);
+      });
+
+      const act = document.createElement('div');
+      act.className = 'code-actions';
+      const tgl = document.createElement('button');
+      tgl.type = 'button';
+      tgl.className = 'code-toggle';
+      tgl.setAttribute('aria-expanded', card.classList.contains('open') ? 'true' : 'false');
+      tgl.title = card.classList.contains('open') ? 'Свернуть код' : 'Развернуть код';
+      const cnt = document.createElement('span');
+      tgl.appendChild(cnt);
+      tgl.insertAdjacentHTML('beforeend', '<svg class="code-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>');
+      act.appendChild(btn);
+      act.appendChild(tgl);
+      head.appendChild(act);
+
+      const syncCnt = () => {
+        const tx = pre.textContent.replace(/\n+$/, '');
+        cnt.textContent = `${tx ? tx.split('\n').length : 0} стр.`;
+      };
+      syncCnt();
+      new MutationObserver(syncCnt).observe(pre, { childList: true, characterData: true, subtree: true });
+
+      head.addEventListener('click', () => {
+        const op = card.classList.toggle('open');
+        tgl.setAttribute('aria-expanded', String(op));
+        tgl.title = op ? 'Свернуть код' : 'Развернуть код';
+      });
+    });
+
+    // Inline command chips
+    document.querySelectorAll('.cmd-chip').forEach(chip => {
+      const cmd = chip.textContent.trim();
+      chip.innerHTML = `<span>${cmd}</span><svg viewBox="0 0 24 24">${icons.copy}</svg>`;
+      chip.addEventListener('click', async () => {
+        await copyText(chip.querySelector('span').textContent.trim());
+        chip.classList.add('copied');
+        chip.querySelector('svg').innerHTML = icons.check;
+        setTimeout(() => {
+          chip.classList.remove('copied');
+          chip.querySelector('svg').innerHTML = icons.copy;
+        }, 1600);
+      });
+    });
+
+    // Tabs
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    function activateTab(tabId) {
+      tabBtns.forEach(b => {
+        const active = b.dataset.tab === tabId;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      tabPanels.forEach(p => p.classList.toggle('active', p.id === tabId));
+      localStorage.setItem('ipa_kit_v5_tab', tabId);
+    }
+    tabBtns.forEach(btn => btn.addEventListener('click', () => activateTab(btn.dataset.tab)));
+    document.querySelectorAll('[data-go-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activateTab(btn.dataset.goTab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+    const savedTab = localStorage.getItem('ipa_kit_v5_tab');
+    if (savedTab && document.getElementById(savedTab)) activateTab(savedTab);
+
+    // Collapsible Steps + Checklist Progress
+    const doneKey = 'ipa_kit_v5_done';
+    let doneMap = {};
+    try { doneMap = JSON.parse(localStorage.getItem(doneKey) || '{}'); } catch {}
+
+    function updateProgress(panel) {
+      if (!panel) return;
+      const pill = panel.querySelector('[data-progress]');
+      if (!pill) return;
+      const steps = Array.from(panel.querySelectorAll('.step'));
+      const doneCount = steps.filter(s => s.classList.contains('done')).length;
+      pill.textContent = `Выполнено ${doneCount} из ${steps.length}`;
+      pill.classList.toggle('all-done', steps.length > 0 && doneCount === steps.length);
+    }
+
+    function renderStepNum(step, isDone) {
+      const numEl = step.querySelector('.num');
+      if (!numEl.dataset.origNum) numEl.dataset.origNum = numEl.textContent.trim();
+      step.classList.toggle('done', isDone);
+      numEl.innerHTML = isDone
+        ? `<svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5">${icons.check}</svg>`
+        : numEl.dataset.origNum;
+    }
+
+    document.querySelectorAll('.step').forEach(step => {
+      const head = step.querySelector('.step-head');
+      const numEl = step.querySelector('.num');
+      const stepId = step.dataset.stepId;
+      if (stepId && doneMap[stepId]) renderStepNum(step, true);
+
+      numEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!stepId) return;
+        const next = !step.classList.contains('done');
+        renderStepNum(step, next);
+        if (next) doneMap[stepId] = true;
+        else delete doneMap[stepId];
+        localStorage.setItem(doneKey, JSON.stringify(doneMap));
+        updateProgress(step.closest('.tab-panel'));
+      });
+
+      head.addEventListener('click', () => step.classList.toggle('open'));
+    });
+
+    tabPanels.forEach(updateProgress);
+
+    document.querySelectorAll('[data-expand-all]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const panel = document.getElementById(btn.dataset.expandAll);
+        if (panel) panel.querySelectorAll('.step').forEach(s => s.classList.add('open'));
+      });
+    });
+    document.querySelectorAll('[data-collapse-all]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const panel = document.getElementById(btn.dataset.collapseAll);
+        if (panel) panel.querySelectorAll('.step').forEach(s => s.classList.remove('open'));
+      });
+    });
+
+    // =================================================================
+    // 3-MODE PATH ENGINE & UNIVERSAL SEARCH SCRIPT BUILDER
+    // =================================================================
+    const cfgKey = 'ipa_kit_v5_cfg';
+    const cfgDef = {
+      mode: 'mac',
+      roots: {
+        ssd: 'iPhone_Backup',
+        mac: '/Users/admin/iPhone_Backup',
+        custom: '/Users/admin/iPhone_Backup'
+      },
+      dir_ipa: 'Bank_IPA',
+      dir_ready: 'Ready_85_17PM',
+      dir_queue: 'To_Install_17PM',
+      apps_plist: 'Apps.plist',
+      dir_tools: '_tools',
+      ipa_acc: 'acc_c0d2d6',
+      device_name: 'iPhone 17 Pro Max',
+      search_q: 'lkpik|kafario|sber'
+    };
+
+    const $ = id => document.getElementById(id);
+    const els = {
+      segBtns: document.querySelectorAll('.seg-btn'),
+      qpBadge: $('qpBadge'),
+      qpComputed: $('qpComputed'),
+      qpPrefix: $('qpPrefix'),
+      qpInput: $('qpInput'),
+      qpCopyBtn: $('qpCopyBtn'),
+      cfgMode: $('cfgMode'),
+      cfgRoot: $('cfgRoot'),
+      cfgRootLbl: $('cfgRootLbl'),
+      cfgDirIpa: $('cfgDirIpa'),
+      cfgDirReady: $('cfgDirReady'),
+      cfgDirQueue: $('cfgDirQueue'),
+      cfgAppsPlist: $('cfgAppsPlist'),
+      cfgDirTools: $('cfgDirTools'),
+      cfgIpaAcc: $('cfgIpaAcc'),
+      cfgDevice: $('cfgDevice'),
+      cfgBadge: $('cfgBadge'),
+      cfgSumPath: $('cfgSumPath'),
+      cfgSumMeta: $('cfgSumMeta'),
+      cfgTree: $('cfgTree'),
+      cfgWarn: $('cfgWarn'),
+      cfgDeployPre: $('cfgDeployPre'),
+      cfgDeployLbl: $('cfgDeployLbl'),
+      cfgReset: $('cfgReset'),
+      srQueryInput: $('srQueryInput'),
+      srScriptPre: $('srScriptPre')
+    };
+
+    let state = JSON.parse(JSON.stringify(cfgDef));
+
+    function cleanSeg(raw, fb) {
+      const s = String(raw || '').trim().replace(/[\/\\\0]/g, '');
+      return s || fb;
+    }
+
+    function computeBase(mode, rawVal) {
+      let v = String(rawVal || '').trim();
+      if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+        v = v.slice(1, -1).trim();
+      }
+      if (mode === 'ssd') {
+        const vol = v.replace(/^\/+|\/+$/g, '') || cfgDef.roots.ssd;
+        return { base: `/Volumes/${vol}`, badge: 'Внешний диск', prefix: '/Volumes/' };
+      }
+      if (mode === 'mac') {
+        if (v.length > 1) v = v.replace(/\/+$/, '');
+        return { base: v || cfgDef.roots.mac, badge: 'MacBook', prefix: '' };
+      }
+      if (v.length > 1) v = v.replace(/\/+$/, '');
+      return { base: v || cfgDef.roots.custom, badge: 'Свой путь', prefix: '' };
+    }
+
+    function buildDeployCmd(c, info) {
+      const guard = c.mode === 'ssd'
+        ? '    [ -d "$BASE" ] || { echo "NO_DISK: $BASE"; exit 1; }'
+        : '    mkdir -p "$BASE" || exit 1';
+      return [
+        '( set -uo pipefail',
+        `  BASE="${info.base}"`,
+        '  BASE="${BASE/#\\~/$HOME}"',
+        '  TMP="$(mktemp)"',
+        '  {',
+        guard,
+        '    mkdir -p \\',
+        `      "$BASE/${c.dir_ipa}" \\`,
+        `      "$BASE/${c.dir_queue}" \\`,
+        `      "$BASE/${c.dir_ready}/1_Banks" \\`,
+        `      "$BASE/${c.dir_ready}/2_Services_VPN" \\`,
+        `      "$BASE/${c.dir_ready}/3_Other" \\`,
+        `      "$BASE/${c.dir_ready}/4_Skip_Candidates" \\`,
+        `      "$BASE/${c.dir_tools}" || exit 1`,
+        '    echo "=== WORKSPACE & FREE SPACE ==="',
+        '    echo "BASE: $BASE"',
+        '    df -h "$BASE"',
+        '    echo "=== TOPOLOGY (7 DIRS + _tools) ==="',
+        `    ls -ld "$BASE" "$BASE/${c.dir_ipa}" "$BASE/${c.dir_queue}" \\`,
+        `      "$BASE/${c.dir_ready}/1_Banks" "$BASE/${c.dir_ready}/2_Services_VPN" \\`,
+        `      "$BASE/${c.dir_ready}/3_Other" "$BASE/${c.dir_ready}/4_Skip_Candidates" "$BASE/${c.dir_tools}"`,
+        '    echo "=== CLI TOOLS ==="',
+        '    for t in python3 ipatool cfgutil ideviceinstaller; do',
+        '      command -v "$t" >/dev/null 2>&1 && echo "OK: $t" || echo "OPTIONAL_MISSING: $t"',
+        '    done',
+        '  } 2>&1 | tee "$TMP"',
+        '  RC=${pipestatus[1]}',
+        "  perl -pe 's/\\e\\[[0-9;]*[a-zA-Z]//g' \"$TMP\" | pbcopy",
+        '  rm -f "$TMP"',
+        '  [ "$RC" -eq 0 ] && echo "OK COPY" || echo "ERR COPY ($RC)"',
+        ')'
+      ].join('\n');
+    }
+
+    function buildUniversalSearchCmd(c, info, rawQ) {
+      const safeQ = String(rawQ || 'lkpik').replace(/'/g, "'\\''");
+      return [
+        '( set -uo pipefail',
+        `  BASE="${info.base}"`,
+        '  BASE="${BASE/#\\~/$HOME}"',
+        `  QUERY='${safeQ}'`,
+        '  TMP="$(mktemp)"',
+        '  {',
+        '    python3 - "$BASE" "$QUERY" <<\'__UNIVERSAL_FIND_EOF__\'',
+        'import glob, os, plistlib, re, struct, subprocess, sys, unicodedata, zipfile',
+        '',
+        'base, raw_q = sys.argv[1:3]',
+        'skip = {"_tools", "MobileSync_Backup", "FCP_Media"}',
+        'pat = re.compile(raw_q, re.I)',
+        '',
+        'def norm(s):',
+        '    return unicodedata.normalize("NFC", str(s or ""))',
+        '',
+        'def check_cryptid(buf):',
+        '    if len(buf) < 32: return "?"',
+        '    magic = struct.unpack("<I", buf[:4])[0]',
+        '    bins = []',
+        '    if magic in (0xCAFEBABE, 0xBEBAFECA):',
+        '        nfat = struct.unpack(">I", buf[4:8])[0]',
+        '        for i in range(min(nfat, 8)):',
+        '            off = struct.unpack(">I", buf[8 + i*20 + 8 : 8 + i*20 + 12])[0]',
+        '            bins.append(off)',
+        '    else:',
+        '        bins.append(0)',
+        '    cids = []',
+        '    for off in bins:',
+        '        if off + 32 > len(buf): continue',
+        '        m = struct.unpack("<I", buf[off:off+4])[0]',
+        '        is64 = (m == 0xFEEDFACF)',
+        '        if m not in (0xFEEDFACE, 0xFEEDFACF): continue',
+        '        ncmds = struct.unpack("<I", buf[off+16:off+20])[0]',
+        '        pos = off + (32 if is64 else 28)',
+        '        for _ in range(ncmds):',
+        '            if pos + 8 > len(buf): break',
+        '            cmd, csize = struct.unpack("<II", buf[pos:pos+8])',
+        '            if cmd in (0x21, 0x2C) and pos + 20 <= len(buf):',
+        '                cid = struct.unpack("<I", buf[pos+16:pos+20])[0]',
+        '                cids.append(str(cid))',
+        '            pos += csize',
+        '    return ",".join(sorted(set(cids))) if cids else "0"',
+        '',
+        'def rank(rel):',
+        '    if "/1_Banks/" in rel: return 0',
+        '    if "/2_Services_VPN/" in rel: return 1',
+        '    if "/3_Other/" in rel: return 2',
+        `    if rel.startswith("${c.dir_queue}/"): return 3`,
+        `    if rel.startswith("${c.dir_ipa}/"): return 4`,
+        '    if "/4_Skip_Candidates/" in rel: return 6',
+        '    return 5',
+        '',
+        'hits = []',
+        'for root, dirs, files in os.walk(base):',
+        '    dirs[:] = [d for d in dirs if not d.startswith(".") and d not in skip]',
+        '    for fn in files:',
+        '        if not fn.lower().endswith((".ipa", ".imazingapp")) or fn.startswith("."):',
+        '            continue',
+        '        fp = os.path.join(root, fn)',
+        '        rel = norm(os.path.relpath(fp, base))',
+        '        bid = title = exe = ver = sid = aid = doms = ""',
+        '        sinf = False',
+        '        crypt = "?"',
+        '        try:',
+        '            with zipfile.ZipFile(fp) as zf:',
+        '                nl = zf.namelist()',
+        '                sinf = any(n.endswith(".sinf") for n in nl)',
+        '                inf = [n for n in nl if re.match(r"^(Payload|Wrapper)/[^/]+\\.app/Info\\.plist$", n)]',
+        '                if inf:',
+        '                    app_dir = os.path.dirname(inf[0])',
+        '                    pl = plistlib.loads(zf.read(inf[0]))',
+        '                    bid = norm(pl.get("CFBundleIdentifier"))',
+        '                    title = norm(pl.get("CFBundleDisplayName") or pl.get("CFBundleName"))',
+        '                    exe = norm(pl.get("CFBundleExecutable"))',
+        '                    ver = norm(pl.get("CFBundleShortVersionString"))',
+        '                    doms = str(pl.get("CFBundleURLTypes", ""))',
+        '                    bin_p = f"{app_dir}/{exe}"',
+        '                    if exe and bin_p in nl:',
+        '                        crypt = check_cryptid(zf.read(bin_p)[:65536])',
+        '                if "iTunesMetadata.plist" in nl:',
+        '                    dm = plistlib.loads(zf.read("iTunesMetadata.plist"))',
+        '                    sid = str(dm.get("itemId") or "")',
+        '                    aid = norm(dm.get("appleId"))',
+        '        except Exception:',
+        '            pass',
+        '        blob = f"{rel} {bid} {title} {exe} {sid} {doms}"',
+        '        if pat.search(blob):',
+        '            mb = round(os.path.getsize(fp) / 1048576, 1)',
+        '            hits.append((rank(rel), fp, rel, bid, title, exe, ver, sid, mb, sinf, crypt, aid))',
+        '',
+        'hits.sort(key=lambda x: (x[0], x[2].lower()))',
+        'print(f"MATCHES: {len(hits)}")',
+        'for _, _, rel, bid, title, exe, ver, sid, mb, sinf, crypt, aid in hits:',
+        '    print(f"  PATH: {rel}")',
+        '    print(f"    ID: {bid} | NAME: {title} | EXEC: {exe} | v{ver} | StoreID: {sid or \'-\'}")',
+        '    print(f"    DRM: sinf={sinf} | MachO_cryptid={crypt} | AppleID={aid or \'-\'} | {mb} MB")',
+        '',
+        'if hits:',
+        '    target = hits[0][1]',
+        '    subprocess.run(["open", "-R", target], check=False)',
+        '    subprocess.run(["open", "-a", "Finder"], check=False)',
+        '    print(f"OPENED_IN_FINDER: {target}")',
+        '',
+        'for pn in ("Apps.plist", "Apps_17PM.plist"):',
+        '    pp = os.path.join(base, pn)',
+        '    if not os.path.isfile(pp): continue',
+        '    with open(pp, "rb") as f: data = plistlib.load(f)',
+        '    for it in (data.values() if isinstance(data, dict) else data):',
+        '        if not isinstance(it, dict): continue',
+        '        b = norm(it.get("CFBundleIdentifier"))',
+        '        dn = norm(it.get("CFBundleDisplayName") or it.get("CFBundleName"))',
+        '        ex = norm(it.get("CFBundleExecutable"))',
+        '        st = str(it.get("storeID") or it.get("itemId") or "")',
+        '        if pat.search(f"{b} {dn} {ex} {st}"):',
+        '            print(f"PLIST ({pn}): {b} | {dn} [{ex}] storeID={st}")',
+        '__UNIVERSAL_FIND_EOF__',
+        '  } 2>&1 | tee "$TMP"',
+        '  RC=${pipestatus[1]}',
+        "  perl -pe 's/\\e\\[[0-9;]*[a-zA-Z]//g' \"$TMP\" | pbcopy",
+        '  rm -f "$TMP"',
+        '  [ "$RC" -eq 0 ] && echo "OK COPY" || echo "ERR COPY ($RC)"',
+        ')'
+      ].join('\n');
+    }
+
+    function renderAll(syncSource = 'all') {
+      const m = ['ssd', 'mac', 'custom'].includes(state.mode) ? state.mode : 'mac';
+      state.mode = m;
+      const curRaw = state.roots[m] ?? cfgDef.roots[m];
+      const info = computeBase(m, curRaw);
+
+      const cleanState = {
+        mode: m,
+        dir_ipa: cleanSeg(state.dir_ipa, cfgDef.dir_ipa),
+        dir_ready: cleanSeg(state.dir_ready, cfgDef.dir_ready),
+        dir_queue: cleanSeg(state.dir_queue, cfgDef.dir_queue),
+        apps_plist: cleanSeg(state.apps_plist, cfgDef.apps_plist),
+        dir_tools: cleanSeg(state.dir_tools, cfgDef.dir_tools),
+        ipa_acc: cleanSeg(state.ipa_acc, cfgDef.ipa_acc),
+        device_name: String(state.device_name || '').trim() || cfgDef.device_name,
+        search_q: String(state.search_q || '').trim() || cfgDef.search_q
+      };
+
+      els.segBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+      els.cfgMode.value = m;
+
+      if (info.prefix) {
+        els.qpPrefix.textContent = info.prefix;
+        els.qpPrefix.classList.remove('hidden');
+      } else {
+        els.qpPrefix.classList.add('hidden');
+      }
+
+      const labels = {
+        ssd: 'Имя тома (/Volumes/…)',
+        mac: 'Путь на MacBook',
+        custom: 'Свой путь (любой: /…, ~/…, пробелы)'
+      };
+      const placeholders = {
+        ssd: 'iPhone_Backup',
+        mac: '/Users/admin/iPhone_Backup',
+        custom: '/Users/admin/Desktop/MyIPA или ~/Downloads/IPA'
+      };
+      els.cfgRootLbl.textContent = labels[m];
+      els.qpInput.placeholder = placeholders[m];
+      els.cfgRoot.placeholder = placeholders[m];
+
+      if (syncSource === 'all' || syncSource === 'cfg' || syncSource === 'mode') {
+        els.qpInput.value = curRaw;
+      }
+      if (syncSource === 'all' || syncSource === 'qp' || syncSource === 'mode') {
+        els.cfgRoot.value = curRaw;
+      }
+      if (syncSource === 'all') {
+        els.cfgDirIpa.value = cleanState.dir_ipa;
+        els.cfgDirReady.value = cleanState.dir_ready;
+        els.cfgDirQueue.value = cleanState.dir_queue;
+        els.cfgAppsPlist.value = cleanState.apps_plist;
+        els.cfgDirTools.value = cleanState.dir_tools;
+        els.cfgIpaAcc.value = cleanState.ipa_acc;
+        els.cfgDevice.value = cleanState.device_name;
+        els.srQueryInput.value = cleanState.search_q;
+      }
+
+      els.qpBadge.textContent = info.badge;
+      els.qpComputed.textContent = info.base;
+      els.cfgBadge.textContent = info.badge;
+      els.cfgSumPath.textContent = info.base;
+      els.cfgSumMeta.textContent = `· ${cleanState.dir_ipa} · ${cleanState.dir_ready} · ${cleanState.dir_queue}`;
+      els.cfgWarn.classList.toggle('show', m !== 'ssd');
+      els.cfgDeployLbl.textContent = `[ MACOS · ZSH · СОЗДАНИЕ ВСЕХ 7 ПАПОК И ПРОВЕРКА УТИЛИТ (${info.badge}) ]`;
+
+      els.cfgTree.textContent = [
+        `${info.base}/  [${info.badge}]`,
+        `├── ${cleanState.dir_ipa}/                  ← Мастер-архив всех оригиналов .ipa`,
+        `├── ${cleanState.dir_ready}/             ← Категоризированный отбор`,
+        '│   ├── 1_Banks/              ← Банки, брокеры, маскировки',
+        '│   ├── 2_Services_VPN/       ← VPN, госсервисы, связь, билеты',
+        '│   ├── 3_Other/              ← Остальные рабочие приложения',
+        '│   └── 4_Skip_Candidates/    ← Карантин (без .sinf / дубли)',
+        `├── ${cleanState.dir_queue}/           ← Плоская очередь на установку`,
+        `├── ${cleanState.apps_plist}                ← Реестр старого iPhone`,
+        `└── ${cleanState.dir_tools}/                   ← Скрипты, отчёты, логи`
+      ].join('\n');
+
+      els.cfgDeployPre.textContent = buildDeployCmd(cleanState, info);
+      els.srScriptPre.textContent = buildUniversalSearchCmd(cleanState, info, cleanState.search_q);
+
+      const vals = {
+        base: info.base,
+        dir_ipa: cleanState.dir_ipa,
+        dir_ready: cleanState.dir_ready,
+        dir_queue: cleanState.dir_queue,
+        apps_plist: cleanState.apps_plist,
+        dir_tools: cleanState.dir_tools,
+        ipa_acc: cleanState.ipa_acc,
+        device_name: cleanState.device_name
+      };
+      document.querySelectorAll('[data-cfg]').forEach(el => {
+        if (el.dataset.cfg in vals) el.textContent = vals[el.dataset.cfg];
+      });
+
+      document.title = `IPA Kit Pro — Перенос и аудит .ipa → ${cleanState.device_name}`;
+      localStorage.setItem(cfgKey, JSON.stringify(state));
+    }
+
+    function switchMode(newMode) {
+      state.mode = newMode;
+      renderAll('mode');
+    }
+
+    els.segBtns.forEach(btn => btn.addEventListener('click', () => switchMode(btn.dataset.mode)));
+    els.cfgMode.addEventListener('change', () => switchMode(els.cfgMode.value));
+
+    els.qpInput.addEventListener('input', () => {
+      state.roots[state.mode] = els.qpInput.value;
+      renderAll('qp');
+    });
+    els.cfgRoot.addEventListener('input', () => {
+      state.roots[state.mode] = els.cfgRoot.value;
+      renderAll('cfg');
+    });
+
+    els.cfgDirIpa.addEventListener('input', () => { state.dir_ipa = els.cfgDirIpa.value; renderAll('none'); });
+    els.cfgDirReady.addEventListener('input', () => { state.dir_ready = els.cfgDirReady.value; renderAll('none'); });
+    els.cfgDirQueue.addEventListener('input', () => { state.dir_queue = els.cfgDirQueue.value; renderAll('none'); });
+    els.cfgAppsPlist.addEventListener('input', () => { state.apps_plist = els.cfgAppsPlist.value; renderAll('none'); });
+    els.cfgDirTools.addEventListener('input', () => { state.dir_tools = els.cfgDirTools.value; renderAll('none'); });
+    els.cfgIpaAcc.addEventListener('input', () => { state.ipa_acc = els.cfgIpaAcc.value; renderAll('none'); });
+    els.cfgDevice.addEventListener('input', () => { state.device_name = els.cfgDevice.value; renderAll('none'); });
+    els.srQueryInput.addEventListener('input', () => { state.search_q = els.srQueryInput.value; renderAll('none'); });
+
+    els.qpCopyBtn.addEventListener('click', async () => {
+      const info = computeBase(state.mode, state.roots[state.mode]);
+      await copyText(info.base);
+      els.qpCopyBtn.classList.add('copied');
+      els.qpCopyBtn.querySelector('span').textContent = 'Скопировано';
+      setTimeout(() => {
+        els.qpCopyBtn.classList.remove('copied');
+        els.qpCopyBtn.querySelector('span').textContent = 'Копировать путь';
+      }, 1500);
+    });
+
+    els.cfgReset.addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(cfgDef));
+      renderAll('all');
+    });
+
+    try {
+      const sv = JSON.parse(localStorage.getItem(cfgKey) || 'null');
+      if (sv && typeof sv === 'object') {
+        state = {
+          ...cfgDef,
+          ...sv,
+          roots: { ...cfgDef.roots, ...(sv.roots || {}) }
+        };
+      }
+    } catch {}
+    renderAll('all');
+  </script>
+</body>
+</html>
